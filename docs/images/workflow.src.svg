@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Source of workflow.svg, which has the text turned into paths (font: Patrick Hand, OFL).
+     Export with Inkscape options export-text-to-path and export-plain-svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920" font-family="Patrick Hand" text-anchor="middle" fill="#2b2b2b">
+  <defs>
+    <filter id="sketch" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="920">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1,1 L9,5 L1,9" fill="none" stroke="#2b2b2b" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="920" fill="#fffdf7"/>
+  <text x="600" y="55" font-size="38">genomephylo: from contigs to phylogenies</text>
+
+  <g filter="url(#sketch)" stroke="#2b2b2b" stroke-width="2.4">
+    <!-- row 1: genes and markers -->
+    <path d="M45,110 h155 l30,30 v80 h-185 z" fill="#ffffff"/>
+    <rect x="335" y="110" width="525" height="110" rx="14" fill="#cfe3f7"/>
+    <rect x="945" y="110" width="220" height="110" rx="14" fill="#cfe3f7"/>
+    <!-- row 2: alignment and tree, right to left -->
+    <rect x="945" y="320" width="220" height="130" rx="14" fill="#d5ecd0"/>
+    <rect x="640" y="320" width="220" height="130" rx="14" fill="#d5ecd0"/>
+    <rect x="335" y="320" width="220" height="130" rx="14" fill="#d5ecd0"/>
+    <rect x="35" y="320" width="220" height="130" rx="14" fill="#ffe3b3"/>
+    <!-- gene trees, later -->
+    <g stroke-dasharray="11 7">
+      <rect x="640" y="520" width="220" height="100" rx="14" fill="#d5ecd0"/>
+      <rect x="335" y="520" width="220" height="100" rx="14" fill="#ffe3b3"/>
+    </g>
+    <!-- placement, later -->
+    <g stroke-dasharray="11 7">
+      <path d="M945,710 h190 l30,30 v80 h-220 z" fill="#ffffff"/>
+      <rect x="640" y="710" width="220" height="110" rx="14" fill="#ead9f4"/>
+      <rect x="335" y="710" width="220" height="110" rx="14" fill="#ead9f4"/>
+      <rect x="35" y="710" width="220" height="110" rx="14" fill="#ead9f4"/>
+    </g>
+    <g fill="none" marker-end="url(#head)">
+      <path d="M235,165 H325"/>
+      <path d="M865,165 H935"/>
+      <path d="M1055,225 V310"/>
+      <path d="M940,385 H870"/>
+      <path d="M635,385 H565"/>
+      <path d="M330,385 H265"/>
+      <g stroke-dasharray="11 7">
+        <path d="M750,455 V510"/>
+        <path d="M635,570 H565"/>
+        <!-- selected markers into hmmalign, reference package into hmmalign -->
+        <path d="M960,225 C915,265 900,270 900,330 V625 C900,665 780,660 765,700"/>
+        <path d="M940,765 H870"/>
+        <path d="M635,765 H565"/>
+        <path d="M330,765 H265"/>
+      </g>
+    </g>
+  </g>
+
+  <g font-size="28">
+    <text x="750" y="562">Gene trees</text>
+    <text x="445" y="562">Species tree</text>
+    <text x="137" y="160">Genomes</text>
+    <text x="597" y="155">Gene models + marker search</text>
+    <text x="1055" y="155">Marker selection</text>
+    <text x="1055" y="362">Alignment</text>
+    <text x="750" y="362">Masking</text>
+    <text x="445" y="362">Concatenation</text>
+    <text x="145" y="362">Tree</text>
+    <text x="1050" y="757">Reference</text>
+    <text x="750" y="757">Align to reference</text>
+    <text x="445" y="757">Placement</text>
+    <text x="145" y="757">Summary</text>
+  </g>
+  <g font-size="20">
+    <text x="750" y="594">RAxML-NG, per marker</text>
+    <text x="445" y="594">ASTRAL</text>
+    <text x="137" y="190">insects, plants (FASTA)</text>
+    <text x="597" y="187">BUSCO genome mode (Miniprot)</text>
+    <text x="1055" y="187">single-copy, shared</text>
+    <text x="1055" y="395">MAFFT | Clustal Omega</text>
+    <text x="1055" y="422" fill="#6b6b6b">later: codon alignments</text>
+    <text x="750" y="395">BMGE</text>
+    <text x="445" y="395">supermatrix + partitions</text>
+    <text x="145" y="395">RAxML-NG</text>
+    <text x="145" y="422" fill="#6b6b6b">later: IQ-TREE, MrBayes</text>
+    <text x="1050" y="787">marker HMMs + tree</text>
+    <text x="750" y="789">hmmalign, concatenate</text>
+    <text x="445" y="789">EPA-NG</text>
+    <text x="145" y="789">Gappa</text>
+  </g>
+  <g font-size="20" fill="#6b6b6b">
+    <text x="600" y="865">Dashed: after the first release. Purple: placement in one or more reference phylogenies</text>
+    <text x="600" y="895">All steps report to MultiQC</text>
+  </g>
+</svg>
