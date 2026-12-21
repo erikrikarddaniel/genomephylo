@@ -129,7 +129,12 @@ nf-core/phyloplace and the `fasta_newick_epang_gappa` subworkflow already cover 
 - [BUSCO_phylogenomics](https://github.com/jamiemcg/BUSCO_phylogenomics), wrapped by the nf-core module `busco/phylogenomics`, goes from BUSCO output to supermatrix and gene trees. It aligns with MUSCLE or MAFFT and trims with trimAl, so it offers neither Clustal Omega nor BMGE.
 - [busco2phylo-nf](https://github.com/lstevens17/busco2phylo-nf) is a Nextflow pipeline from BUSCO results to species trees.
 
-Both should be looked at again before a proposal to nf-core, which will need to say what genomephylo adds.
+- [phylociraptor](https://phylociraptor.readthedocs.io/en/latest/introduction/about.html) is a Snakemake pipeline from genomes, downloaded or supplied, through BUSCO to concatenated and ASTRAL species trees. It is the closest match.
+- [Phyling](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12324385/) searches annotated proteins against BUSCO-derived HMMs and builds species trees by gene tree consensus (ASTER) or concatenation.
+- [BuscoClade](https://www.github.com/tomarovsky/BuscoClade) is a Snakemake pipeline from BUSCO to IQ-TREE or ASTRAL trees.
+
+Maintenance and licences were not checked.
+These should be looked at again before a proposal to nf-core, which will need to say what genomephylo adds, for example a Nextflow implementation with a choice of aligner and masking tool, or placement in reference phylogenies.
 
 ## Open questions
 
