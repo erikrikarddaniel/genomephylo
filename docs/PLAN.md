@@ -21,12 +21,22 @@ Prokaryotes are not a target.
 
 ## Input
 
-A samplesheet with one row per genome.
+Genomes can be given in three ways:
 
-| Column   | Required | Content                                          |
-| -------- | -------- | ------------------------------------------------ |
-| `genome` | yes      | Unique name, becomes the leaf label in the trees |
-| `fasta`  | yes      | Genome assembly, optionally gzipped              |
+- a samplesheet with one row per genome,
+- a directory of FASTA files,
+- a tarball of FASTA files.
+
+Unless the samplesheet names a genome, the file name without its extensions becomes its name.
+Names must be unique.
+A directory has to be local or in object storage, since `https` cannot list one.
+
+The samplesheet columns are:
+
+| Column   | Required | Content                                                                                         |
+| -------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `genome` | no       | Unique name, becomes the leaf label in the trees. Default: the file name without its extensions |
+| `fasta`  | yes      | Genome assembly, optionally gzipped                                                             |
 
 `--busco_lineage` is required and applies to every genome in a run, since genomes can only be compared on a shared marker set, for example `insecta_odb12` or `embryophyta_odb12`.
 BUSCO's auto-lineage mode is therefore not offered.
@@ -109,7 +119,7 @@ nf-core/phyloplace and the `fasta_newick_epang_gappa` subworkflow already cover 
 
 ## Milestones
 
-1. Samplesheet, BUSCO genome mode, marker selection and its table.
+1. Genome input (samplesheet, directory or tarball), BUSCO genome mode, marker selection and its table.
 2. MAFFT and Clustal Omega, BMGE, concatenation, RAxML-NG. First release.
 3. Gene trees and ASTRAL.
 4. IQ-TREE.
