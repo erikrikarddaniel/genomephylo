@@ -6,6 +6,7 @@
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { BUSCO_BUSCO            } from '../modules/nf-core/busco/busco/main'
 include { BUSCO_DOWNLOAD         } from '../modules/nf-core/busco/download/main'
+include { SELECT_MARKERS         } from '../modules/local/select_markers/main'
 include { UNTAR as UNTAR_LINEAGE } from '../modules/nf-core/untar/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -24,6 +25,8 @@ workflow GENOMEPHYLO {
     ch_genomes     // channel: [ val(meta), path(fasta) ]
     busco_lineage
     busco_lineage_path
+    min_marker_occupancy
+    min_genome_occupancy
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -59,6 +62,25 @@ workflow GENOMEPHYLO {
 
     BUSCO_BUSCO(ch_genomes, 'genome', lineage, ch_lineage_dir, [], true)
     ch_multiqc_files = ch_multiqc_files.mix(BUSCO_BUSCO.out.short_summaries_txt.map { _meta, txt -> txt })
+
+    //
+    // MODULE: Select markers and genomes for the alignments
+    //
+    // Every table is called full_table.tsv, so each gets the name of its genome
+    def ch_full_tables = BUSCO_BUSCO.out.full_table
+        .collectFile { meta, table -> [ "${meta.id}.full_table.tsv", table ] }
+        .toSortedList { a, b -> a.name <=> b.name }
+    SELECT_MARKERS(
+        ch_genomes.map { meta, _fasta -> meta.id }.toSortedList(),
+        ch_full_tables,
+        min_marker_occupancy,
+        min_genome_occupancy
+    )
+    ch_multiqc_files = ch_multiqc_files.mix(SELECT_MARKERS.out.multiqc)
+    SELECT_MARKERS.out.genomes
+        .splitCsv(sep: '\t', header: true)
+        .filter { row -> row.kept == 'no' }
+        .subscribe { row -> log.warn("Genome dropped by --min_genome_occupancy: ${row.genome}") }
 
     //
     // Collate and save software versions

@@ -33,7 +33,8 @@
      workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
 
 1. Gene models and marker search in each genome ([`BUSCO`](https://busco.ezlab.org), with MetaEuk or Miniprot)
-2. Report ([`MultiQC`](http://multiqc.info/))
+2. Selection of complete single-copy markers, and of the genomes that have enough of them
+3. Report ([`MultiQC`](http://multiqc.info/))
 
 ## Usage
 

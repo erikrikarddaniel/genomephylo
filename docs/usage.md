@@ -75,6 +75,20 @@ process {
 The pipeline stops if BUSCO fails on any genome, so that no genome is silently left out of the results.
 A BUSCO run that is killed, for instance by running out of memory, is first retried with more resources.
 
+## Marker selection
+
+Only BUSCOs that are complete and single-copy in a genome count.
+A duplicated or fragmented BUSCO counts as missing in that genome.
+
+| Parameter                | Default | Description                                                                                  |
+| ------------------------ | ------- | -------------------------------------------------------------------------------------------- |
+| `--min_marker_occupancy` | 0.75    | A marker is selected if at least this fraction of all genomes have it.                       |
+| `--min_genome_occupancy` | 0.5     | A genome is kept if it has at least this fraction of the selected markers, and at least one. |
+
+Markers are selected first, over all genomes, including those dropped afterwards.
+A dropped genome is listed in a warning and in the report.
+The pipeline stops if no marker or no genome passes.
+
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:

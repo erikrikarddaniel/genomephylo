@@ -41,6 +41,8 @@ workflow NFCORE_GENOMEPHYLO {
         samplesheet,
         params.busco_lineage,
         params.busco_lineage_path,
+        params.min_marker_occupancy,
+        params.min_genome_occupancy,
         params.multiqc_config,
         params.multiqc_logo,
         params.multiqc_methods_description,

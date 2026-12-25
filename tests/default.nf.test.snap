@@ -5,6 +5,9 @@
                 "BUSCO_BUSCO": {
                     "busco": "6.1.0"
                 },
+                "SELECT_MARKERS": {
+                    "python": "3.12.2"
+                },
                 "UNTAR_LINEAGE": {
                     "untar": 1.35
                 },
@@ -49,6 +52,11 @@
                 "busco/short_summary.specific.insecta_odb12.Dvir.fna.txt",
                 "busco/short_summary.specific.insecta_odb12.Dyak.fna.json",
                 "busco/short_summary.specific.insecta_odb12.Dyak.fna.txt",
+                "marker_selection",
+                "marker_selection/genome_by_marker.tsv",
+                "marker_selection/genomes.tsv",
+                "marker_selection/marker_selection_mqc.tsv",
+                "marker_selection/markers.tsv",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/busco_plot_insecta_odb12.txt",
@@ -59,27 +67,36 @@
                 "multiqc/multiqc_data/multiqc_citations.txt",
                 "multiqc/multiqc_data/multiqc_data.json",
                 "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_marker_selection.txt",
                 "multiqc/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/multiqc_data/multiqc_sources.txt",
                 "multiqc/multiqc_plots",
                 "multiqc/multiqc_plots/pdf",
                 "multiqc/multiqc_plots/pdf/busco_plot_insecta_odb12-cnt.pdf",
                 "multiqc/multiqc_plots/pdf/busco_plot_insecta_odb12-pct.pdf",
+                "multiqc/multiqc_plots/pdf/marker_selection.pdf",
                 "multiqc/multiqc_plots/png",
                 "multiqc/multiqc_plots/png/busco_plot_insecta_odb12-cnt.png",
                 "multiqc/multiqc_plots/png/busco_plot_insecta_odb12-pct.png",
+                "multiqc/multiqc_plots/png/marker_selection.png",
                 "multiqc/multiqc_plots/svg",
                 "multiqc/multiqc_plots/svg/busco_plot_insecta_odb12-cnt.svg",
                 "multiqc/multiqc_plots/svg/busco_plot_insecta_odb12-pct.svg",
+                "multiqc/multiqc_plots/svg/marker_selection.svg",
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_genomephylo_software_mqc_versions.yml"
             ],
             [
+                "genome_by_marker.tsv:md5,8768908eb27c48e474b8f06fcc2d052f",
+                "genomes.tsv:md5,533d9c9c30a413d1c7443ead1dde8f9b",
+                "marker_selection_mqc.tsv:md5,7f5dfe00949cadc3ad9948ba91876aec",
+                "markers.tsv:md5,9e61733d5ef662293d772fd8dfe07b83",
                 "busco_plot_insecta_odb12.txt:md5,d1dcfb505bc46daf114678a6908c90fb",
                 "multiqc_busco.txt:md5,f7f4901fd30e125a787fbfa250aa1337",
                 "multiqc_citations.txt:md5,f7a1be5b698af01c2993c9f76f3647f9",
-                "multiqc_general_stats.txt:md5,dea53b09c780faebb9cca04c2825f460"
+                "multiqc_general_stats.txt:md5,dea53b09c780faebb9cca04c2825f460",
+                "multiqc_marker_selection.txt:md5,29d4284cf39a8cdde156a5db35a6b1fd"
             ],
             [
                 "full_table.tsv:md5,ebab98f3fad0ba25d50dae1491c2de9d",
@@ -91,7 +108,7 @@
                 "full_table.tsv:md5,526a38fe7b825a67e22aa21f1f387e61"
             ]
         ],
-        "timestamp": "2026-12-25T16:07:04.324151141",
+        "timestamp": "2026-12-25T19:38:23.482350361",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

@@ -1,0 +1,26 @@
+nextflow_process {
+
+    name "Test MultiQC config"
+    script "../../../nf-core/multiqc/main.nf"
+    process "MULTIQC"
+
+    test("more than 500 genomes are still listed in a table") {
+
+        when {
+            process {
+                """
+                def rows = (1..600).collect { i -> 'g' + i + '\\t1\\t1.000\\tyes' }
+                def text = "# id: 'marker_selection'\\n# plot_type: 'table'\\ngenome\\tmarkers\\toccupancy\\tkept\\n" + rows.join('\\n') + '\\n'
+                input[0] = channel.of(text)
+                    .collectFile(name: 'marker_selection_mqc.tsv')
+                    .map { table -> [ [ id: 'test' ], table, file('$projectDir/assets/multiqc_config.yml'), [], [], [] ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert path(process.out.report[0][1]).text.contains('data-original-sn="g600"')
+        }
+    }
+}

@@ -66,6 +66,28 @@
                 }
             }
         },
+        "marker_selection_options": {
+            "title": "Marker selection options",
+            "type": "object",
+            "fa_icon": "fas fa-filter",
+            "description": "Which BUSCO markers and genomes go into the trees.",
+            "properties": {
+                "min_marker_occupancy": {
+                    "type": "number",
+                    "default": 0.75,
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Keep a marker if it is complete and single-copy in at least this fraction of the genomes."
+                },
+                "min_genome_occupancy": {
+                    "type": "number",
+                    "default": 0.5,
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Keep a genome if it has at least this fraction of the selected markers, and at least one."
+                }
+            }
+        },
         "institutional_config_options": {
             "title": "Institutional config options",
             "type": "object",
@@ -223,6 +245,9 @@
         },
         {
             "$ref": "#/$defs/busco_options"
+        },
+        {
+            "$ref": "#/$defs/marker_selection_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"

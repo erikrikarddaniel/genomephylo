@@ -41,6 +41,16 @@ nextflow_pipeline {
                 Dvir: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
                 Dyak: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
             ]
+            def selection = new File("$outputDir/marker_selection/genomes.tsv").readLines().drop(1)*.split('\t')
+            assert selection.collectEntries { row -> [ row[0], [ row[1] as int, row[3] ] ] } == [
+                Dana: [ 16, 'yes' ], Dgre_poor: [ 12, 'yes' ], Dmel: [ 16, 'yes' ], Dpse: [ 16, 'yes' ],
+                Dsim_poor: [ 9, 'yes' ], Dvir: [ 16, 'yes' ], Dyak: [ 16, 'yes' ]
+            ]
+            def markers = new File("$outputDir/marker_selection/markers.tsv").readLines().drop(1)*.split('\t')
+            assert markers.countBy { row -> row[3] } == [ yes: 16, no: 4 ]
+            def report = new File("$outputDir/multiqc/multiqc_report.html").text
+            assert report.contains('16 of 20 markers selected')
+            assert report.contains('<span class="val">0.562</span>')
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
@@ -202,6 +212,8 @@ nextflow_pipeline {
                 new File("$outputDir/genomes/samplesheet.csv").text = sheet
                 input  = "$outputDir/genomes/samplesheet.csv"
                 outdir = "$outputDir/results"
+                // Keeps the markers that only mel has, so that sim falls short
+                min_marker_occupancy = 0.5
             }
         }
 
@@ -210,6 +222,10 @@ nextflow_pipeline {
             def rows = new File("$outputDir/results/multiqc/multiqc_data/multiqc_busco.txt").readLines()*.split('\t')
             def complete = rows[0].findIndexOf { column -> column == 'complete' }
             assert rows.drop(1).collectEntries { row -> [ row[0], row[complete] as double ] } == [ mel: 20, sim: 10 ]
+            def selection = new File("$outputDir/results/marker_selection/genomes.tsv").readLines().drop(1)*.split('\t')
+            assert selection.collect { row -> [ row[0], row[1] as int, row[3] ] } == [ [ 'mel', 20, 'yes' ], [ 'sim', 9, 'no' ] ]
+            // nf-test does not capture warnings in stdout
+            assert new File("$outputDir/../meta/nextflow.log").text.contains('Genome dropped by --min_genome_occupancy: sim')
         }
     }
 

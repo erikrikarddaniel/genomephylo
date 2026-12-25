@@ -1,0 +1,151 @@
+nextflow_process {
+
+    name "Test SELECT_MARKERS"
+    script "../main.nf"
+    process "SELECT_MARKERS"
+
+    // g4 has no BUSCO table; at marker 0.5 and genome 0.75 both boundaries are hit exactly
+    test("only complete single-copy markers count, thresholds are inclusive") {
+
+        when {
+            process {
+                """
+                input[0] = [ 'g1', 'g2', 'g3', 'g4' ]
+                input[1] = channel.of(
+                    [ 'g1', 'Complete Complete Complete Complete Complete Missing' ],
+                    [ 'g2', 'Complete Complete Complete Duplicated Missing Fragmented' ],
+                    [ 'g3', 'Complete Missing Missing Complete Duplicated Fragmented' ]
+                ).collectFile { genome, statuses ->
+                    def rows = statuses.tokenize().withIndex().collect { status, i ->
+                        def row = 'm' + (i + 1) + '\\t' + status
+                        status == 'Duplicated' ? row + '\\n' + row : row
+                    }
+                    [ genome + '.full_table.tsv', '# BUSCO version is: 6.1.0\\n# Busco id\\tStatus\\n' + rows.join('\\n') + '\\n' ]
+                }.toList()
+                input[2] = 0.5
+                input[3] = 0.75
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // The conda environment has to give the same Python as the container
+            assert process.out.findAll { key, _value -> key == 'versions_python' }.values()[0][0][2] == '3.12.2'
+            assert path(process.out.genomes[0]).readLines() == [
+                'genome\tmarkers\toccupancy\tkept',
+                'g1\t4\t1.000\tyes',
+                'g2\t3\t0.750\tyes',
+                'g3\t2\t0.500\tno',
+                'g4\t0\t0.000\tno',
+            ]
+            assert path(process.out.markers[0]).readLines() == [
+                'marker\tgenomes\toccupancy\tkept',
+                'm1\t3\t0.750\tyes',
+                'm2\t2\t0.500\tyes',
+                'm3\t2\t0.500\tyes',
+                'm4\t2\t0.500\tyes',
+                'm5\t1\t0.250\tno',
+                'm6\t0\t0.000\tno',
+            ]
+            def table = path(process.out.genome_by_marker[0]).readLines()
+            assert table[0] == 'genome\tm1\tm2\tm3\tm4\tm5\tm6'
+            assert table[2] == 'g2\tComplete\tComplete\tComplete\tDuplicated\tMissing\tFragmented'
+            assert table[4] == 'g4\tMissing\tMissing\tMissing\tMissing\tMissing\tMissing'
+            assert path(process.out.multiqc[0]).text.contains('4 of 6 markers selected')
+        }
+    }
+
+    test("a marker or genome with nothing is not kept at threshold 0") {
+
+        when {
+            process {
+                """
+                input[0] = [ 'g1', 'g2' ]
+                input[1] = channel.of([ 'g1.full_table.tsv', 'm1\\tComplete\\nm2\\tMissing\\n' ])
+                    .collectFile { name, rows -> [ name, rows ] }
+                    .toList()
+                input[2] = 0
+                input[3] = 0
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert path(process.out.genomes[0]).readLines().drop(1) == [ 'g1\t1\t1.000\tyes', 'g2\t0\t0.000\tno' ]
+            assert path(process.out.markers[0]).readLines().drop(1) == [ 'm1\t1\t0.500\tyes', 'm2\t0\t0.000\tno' ]
+        }
+    }
+
+    test("an occupancy below the threshold is not shown as equal to it") {
+
+        when {
+            process {
+                """
+                input[0] = [ 'g1', 'g2', 'g3' ]
+                input[1] = channel.of(
+                    [ 'g1.full_table.tsv', 'm1\\tComplete\\nm2\\tComplete\\n' ],
+                    [ 'g2.full_table.tsv', 'm1\\tComplete\\nm2\\tComplete\\n' ],
+                    [ 'g3.full_table.tsv', 'm1\\tComplete\\nm2\\tMissing\\n' ]
+                ).collectFile { name, rows -> [ name, rows ] }.toList()
+                input[2] = 0.667
+                input[3] = 0.5
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert path(process.out.markers[0]).readLines().drop(1) == [ 'm1\t3\t1.000\tyes', 'm2\t2\t0.666\tno' ]
+        }
+    }
+
+    test("no marker passing is an error") {
+
+        when {
+            process {
+                """
+                input[0] = [ 'g1', 'g2' ]
+                input[1] = channel.of([ 'g1.full_table.tsv', 'm1\\tComplete\\nm2\\tDuplicated\\nm2\\tDuplicated\\n' ])
+                    .collectFile { name, rows -> [ name, rows ] }
+                    .toList()
+                input[2] = 0.75
+                input[3] = 0.5
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert process.errorReport.contains('--min_marker_occupancy')
+            assert process.errorReport.contains('the best one is in 1 of 2 genomes')
+            assert process.errorReport.contains('g1: 1 complete, 1 duplicated')
+            assert process.errorReport.contains('g2: 0 complete, 0 duplicated')
+        }
+    }
+
+    test("no genome passing is an error") {
+
+        when {
+            process {
+                """
+                input[0] = [ 'g1', 'g2' ]
+                input[1] = channel.of(
+                    [ 'g1.full_table.tsv', 'm1\\tComplete\\nm2\\tMissing\\n' ],
+                    [ 'g2.full_table.tsv', 'm1\\tMissing\\nm2\\tComplete\\n' ]
+                ).collectFile { name, rows -> [ name, rows ] }.toList()
+                input[2] = 0.5
+                input[3] = 1
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert process.errorReport.contains('--min_genome_occupancy')
+            assert process.errorReport.contains('the best one has 1 of 2')
+            assert process.errorReport.contains('g2: 1 complete, 0 duplicated')
+        }
+    }
+}

@@ -12,6 +12,9 @@ report_section_order:
 
 export_plots: true
 
+# Above 500 rows, the default, a table becomes a plot that does not name the genomes
+max_table_rows: 10000
+
 disable_version_detection: true
 
 extra_fn_clean_exts:

@@ -13,6 +13,7 @@ The directories listed below will be created in the results directory after the 
 The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:
 
 - [BUSCO](#busco) - Gene models and marker search per genome
+- [Marker selection](#marker-selection) - Markers and genomes for the trees
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
@@ -30,6 +31,21 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 </details>
 
 [BUSCO](https://busco.ezlab.org) searches each genome for the marker genes of the chosen lineage.
+
+### Marker selection
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `marker_selection/`
+  - `genomes.tsv`: number and fraction of the selected markers per genome, and whether the genome is kept.
+  - `markers.tsv`: number and fraction of the genomes that have each marker, and whether the marker is selected.
+  - `genome_by_marker.tsv`: BUSCO status of every marker in every genome.
+  - `marker_selection_mqc.tsv`: the table shown in the MultiQC report.
+
+</details>
+
+Only complete, single-copy BUSCOs are counted, see [marker selection](usage.md#marker-selection).
 
 ### MultiQC
 
