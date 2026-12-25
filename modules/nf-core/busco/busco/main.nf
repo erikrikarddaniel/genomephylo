@@ -125,6 +125,13 @@ process BUSCO_BUSCO {
     ' ${prefix}-busco/batch_summary.txt
     mv ${prefix}-busco/*/short_summary.*.{json,txt} . || echo "Short summaries were not available: No genes were found."
     mv ${prefix}-busco/logs/busco.log ${prefix}-busco.log
+
+    # BUSCO exits 0 in batch mode when a run fails
+    if [ -s ${prefix}-busco.batch_summary.failed.txt ]; then
+        grep ERROR ${prefix}-busco.log >&2 || true
+        grep -q 'Error message: Killed' ${prefix}-busco.log && exit 137
+        exit 1
+    fi
     """
 
     stub:

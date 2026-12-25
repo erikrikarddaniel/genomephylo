@@ -168,6 +168,24 @@ nextflow_pipeline {
         }
     }
 
+    test("-profile test with a genome that BUSCO fails on") {
+
+        when {
+            params {
+                def genomes = new File("$outputDir/genomes")
+                genomes.mkdirs()
+                new File(genomes, 'broken.fa').text = '>s\nACGTACGTAC\n>s\nACGTACGTAC\n'
+                input  = genomes.absolutePath
+                outdir = "$outputDir/results"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('Duplicate of sequence')
+        }
+    }
+
     test("-profile test with an unknown predictor") {
 
         options "-stub"

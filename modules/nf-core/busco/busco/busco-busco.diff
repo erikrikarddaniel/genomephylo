@@ -1,0 +1,26 @@
+Changes in component 'nf-core/busco/busco'
+'modules/nf-core/busco/busco/meta.yml' is unchanged
+Changes in 'busco/busco/main.nf':
+--- modules/nf-core/busco/busco/main.nf
++++ modules/nf-core/busco/busco/main.nf
+@@ -125,6 +125,13 @@
+     ' ${prefix}-busco/batch_summary.txt
+     mv ${prefix}-busco/*/short_summary.*.{json,txt} . || echo "Short summaries were not available: No genes were found."
+     mv ${prefix}-busco/logs/busco.log ${prefix}-busco.log
++
++    # BUSCO exits 0 in batch mode when a run fails
++    if [ -s ${prefix}-busco.batch_summary.failed.txt ]; then
++        grep ERROR ${prefix}-busco.log >&2 || true
++        grep -q 'Error message: Killed' ${prefix}-busco.log && exit 137
++        exit 1
++    fi
+     """
+ 
+     stub:
+
+'modules/nf-core/busco/busco/environment.yml' is unchanged
+'modules/nf-core/busco/busco/.conda-lock/linux_amd64-bd-c502c35c2ab05540_1.txt' is unchanged
+'modules/nf-core/busco/busco/tests/nextflow.config' is unchanged
+'modules/nf-core/busco/busco/tests/main.nf.test.snap' is unchanged
+'modules/nf-core/busco/busco/tests/main.nf.test' is unchanged
+************************************************************

@@ -71,6 +71,9 @@ process {
 }
 ```
 
+The pipeline stops if BUSCO fails on any genome, so that no genome is silently left out of the results.
+A BUSCO run that is killed, for instance by running out of memory, is first retried with more resources.
+
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
