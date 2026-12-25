@@ -2,29 +2,96 @@
     "-profile test": {
         "content": [
             {
+                "BUSCO_BUSCO": {
+                    "busco": "6.1.0"
+                },
+                "UNTAR_LINEAGE": {
+                    "untar": 1.35
+                },
                 "Workflow": {
                     "nf-core/genomephylo": "v1.0.0dev"
                 }
             },
             [
+                "busco",
+                "busco/Dana-insecta_odb12-busco",
+                "busco/Dana-insecta_odb12-busco.batch_summary.txt",
+                "busco/Dana-insecta_odb12-busco.log",
+                "busco/Dgre_poor-insecta_odb12-busco",
+                "busco/Dgre_poor-insecta_odb12-busco.batch_summary.txt",
+                "busco/Dgre_poor-insecta_odb12-busco.log",
+                "busco/Dmel-insecta_odb12-busco",
+                "busco/Dmel-insecta_odb12-busco.batch_summary.txt",
+                "busco/Dmel-insecta_odb12-busco.log",
+                "busco/Dpse-insecta_odb12-busco",
+                "busco/Dpse-insecta_odb12-busco.batch_summary.txt",
+                "busco/Dpse-insecta_odb12-busco.log",
+                "busco/Dsim_poor-insecta_odb12-busco",
+                "busco/Dsim_poor-insecta_odb12-busco.batch_summary.txt",
+                "busco/Dsim_poor-insecta_odb12-busco.log",
+                "busco/Dvir-insecta_odb12-busco",
+                "busco/Dvir-insecta_odb12-busco.batch_summary.txt",
+                "busco/Dvir-insecta_odb12-busco.log",
+                "busco/Dyak-insecta_odb12-busco",
+                "busco/Dyak-insecta_odb12-busco.batch_summary.txt",
+                "busco/Dyak-insecta_odb12-busco.log",
+                "busco/short_summary.specific.insecta_odb12.Dana.fna.json",
+                "busco/short_summary.specific.insecta_odb12.Dana.fna.txt",
+                "busco/short_summary.specific.insecta_odb12.Dgre_poor.fna.json",
+                "busco/short_summary.specific.insecta_odb12.Dgre_poor.fna.txt",
+                "busco/short_summary.specific.insecta_odb12.Dmel.fna.json",
+                "busco/short_summary.specific.insecta_odb12.Dmel.fna.txt",
+                "busco/short_summary.specific.insecta_odb12.Dpse.fna.json",
+                "busco/short_summary.specific.insecta_odb12.Dpse.fna.txt",
+                "busco/short_summary.specific.insecta_odb12.Dsim_poor.fna.json",
+                "busco/short_summary.specific.insecta_odb12.Dsim_poor.fna.txt",
+                "busco/short_summary.specific.insecta_odb12.Dvir.fna.json",
+                "busco/short_summary.specific.insecta_odb12.Dvir.fna.txt",
+                "busco/short_summary.specific.insecta_odb12.Dyak.fna.json",
+                "busco/short_summary.specific.insecta_odb12.Dyak.fna.txt",
                 "multiqc",
                 "multiqc/multiqc_data",
+                "multiqc/multiqc_data/busco_plot_insecta_odb12.txt",
                 "multiqc/multiqc_data/llms-full.txt",
                 "multiqc/multiqc_data/multiqc.log",
                 "multiqc/multiqc_data/multiqc.parquet",
+                "multiqc/multiqc_data/multiqc_busco.txt",
                 "multiqc/multiqc_data/multiqc_citations.txt",
                 "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_general_stats.txt",
                 "multiqc/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/multiqc_data/multiqc_sources.txt",
+                "multiqc/multiqc_plots",
+                "multiqc/multiqc_plots/pdf",
+                "multiqc/multiqc_plots/pdf/busco_plot_insecta_odb12-cnt.pdf",
+                "multiqc/multiqc_plots/pdf/busco_plot_insecta_odb12-pct.pdf",
+                "multiqc/multiqc_plots/png",
+                "multiqc/multiqc_plots/png/busco_plot_insecta_odb12-cnt.png",
+                "multiqc/multiqc_plots/png/busco_plot_insecta_odb12-pct.png",
+                "multiqc/multiqc_plots/svg",
+                "multiqc/multiqc_plots/svg/busco_plot_insecta_odb12-cnt.svg",
+                "multiqc/multiqc_plots/svg/busco_plot_insecta_odb12-pct.svg",
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_genomephylo_software_mqc_versions.yml"
             ],
             [
-                "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f"
+                "busco_plot_insecta_odb12.txt:md5,849dff95988da5dd83ddc39ff4957e14",
+                "multiqc_busco.txt:md5,eb067735ce80a03d52c45ae2809137f3",
+                "multiqc_citations.txt:md5,f7a1be5b698af01c2993c9f76f3647f9",
+                "multiqc_general_stats.txt:md5,385edaefc57e75e4edd3178e6a94099f"
+            ],
+            [
+                "full_table.tsv:md5,ebab98f3fad0ba25d50dae1491c2de9d",
+                "full_table.tsv:md5,53c76b4c28e521bf641a4ce74bc1bada",
+                "full_table.tsv:md5,af86a1a3268bb94e540754dae4cff407",
+                "full_table.tsv:md5,8ddab7ba605f131df96aae01581d2b95",
+                "full_table.tsv:md5,6b906e011d4a35626061a59ece47de0e",
+                "full_table.tsv:md5,71280309ff1f14cebbfe38c9945d5cbe",
+                "full_table.tsv:md5,526a38fe7b825a67e22aa21f1f387e61"
             ]
         ],
-        "timestamp": "2026-12-25T09:59:24.584239535",
+        "timestamp": "2026-12-25T12:44:55.294739937",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

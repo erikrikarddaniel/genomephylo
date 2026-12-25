@@ -49,12 +49,24 @@ Drosophila_melanogaster,/path/to/genomes/dmel.fna.gz
 
 An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
 
+## Marker search
+
+[BUSCO](https://busco.ezlab.org) builds gene models for its marker genes in each genome and reports which ones it finds.
+
+| Parameter              | Description                                                                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `--busco_lineage`      | Required. Lineage used for all genomes, for example `insecta_odb12` or `embryophyta_odb12`.                                      |
+| `--busco_predictor`    | Gene predictor, `metaeuk` (default) or `miniprot`.                                                                               |
+| `--busco_lineage_path` | Local copy of the lineage: its directory, named as `--busco_lineage`, or a tarball of it. Without it, each BUSCO task downloads. |
+
+For large runs, or without internet access, give a local copy.
+
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run nf-core/genomephylo --input ./samplesheet.csv --outdir ./results  -profile docker
+nextflow run nf-core/genomephylo --input ./samplesheet.csv --busco_lineage insecta_odb12 --outdir ./results -profile docker
 ```
 
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.

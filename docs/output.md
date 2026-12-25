@@ -12,8 +12,24 @@ The directories listed below will be created in the results directory after the 
 
 The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:
 
+- [BUSCO](#busco) - Gene models and marker search per genome
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
+
+### BUSCO
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `busco/`
+  - `short_summary.*.{txt,json}`: counts of complete, duplicated, fragmented and missing markers per genome.
+  - `<genome>-<lineage>-busco/`: full BUSCO output, including the marker table (`full_table.tsv`) and the sequences found.
+  - `<genome>-<lineage>-busco.log`: BUSCO log.
+  - `<genome>-<lineage>-busco.batch_summary.txt`: one-line summary.
+
+</details>
+
+[BUSCO](https://busco.ezlab.org) searches each genome for the marker genes of the chosen lineage.
 
 ### MultiQC
 

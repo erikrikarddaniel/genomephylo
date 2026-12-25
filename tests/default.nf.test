@@ -14,10 +14,33 @@ nextflow_pipeline {
 
         then {
             // stable_path: All files + folders in ${params.outdir}/ with a stable path (including file name)
-            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'busco/*-busco/**'])
             // stable_content: All files in ${params.outdir}/ with stable content
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
             assert workflow.success
+            def reported = new File("$outputDir/multiqc/multiqc_data/multiqc_busco.txt")
+            assert reported.exists()
+            assert reported.readLines().drop(1).size() == 7
+            def found = new File("$outputDir/busco").listFiles()
+                .findAll { f -> f.name.startsWith('short_summary') && f.name.endsWith('.json') }
+                .collectEntries { f ->
+                    def json = new groovy.json.JsonSlurper().parse(f)
+                    [ new File(json.parameters.in).name - '.fna', [
+                        predictor : json.parameters.gene_predictor,
+                        complete  : json.results['Complete BUSCOs'],
+                        fragmented: json.results['Fragmented BUSCOs'],
+                        missing   : json.results['Missing BUSCOs']
+                    ] ]
+                }
+            assert found == [
+                Dana: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+                Dmel: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+                Dpse: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+                Dgre_poor: [ predictor: 'metaeuk', complete: 13, fragmented: 1, missing: 6 ],
+                Dsim_poor: [ predictor: 'metaeuk', complete: 10, fragmented: 4, missing: 6 ],
+                Dvir: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+                Dyak: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+            ]
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
@@ -25,13 +48,17 @@ nextflow_pipeline {
                     // All stable path name, with a relative path
                     stable_path,
                     // All files with stable contents
-                    stable_content
+                    stable_content,
+                    // Marker tables; the rest of the BUSCO output has timestamps and paths
+                    getAllFilesFromDir("$outputDir/busco", include: ['**/full_table.tsv'])
                 ).match() }
             )
         }
     }
 
     test("-profile test with a directory as input") {
+
+        options "-stub"
 
         when {
             params {
@@ -50,6 +77,8 @@ nextflow_pipeline {
 
     test("-profile test with a tarball as input") {
 
+        options "-stub"
+
         when {
             params {
                 def work = new File("$outputDir")
@@ -64,6 +93,95 @@ nextflow_pipeline {
         then {
             assert workflow.success
             assert !file("$outputDir/results/untar").exists()
+        }
+    }
+
+    test("-profile test with miniprot") {
+
+        when {
+            params {
+                busco_predictor = 'miniprot'
+                outdir          = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.success
+            def found = new File("$outputDir/busco").listFiles()
+                .findAll { f -> f.name.startsWith('short_summary') && f.name.endsWith('.json') }
+                .collectEntries { f ->
+                    def json = new groovy.json.JsonSlurper().parse(f)
+                    [ new File(json.parameters.in).name - '.fna', [
+                        predictor : json.parameters.gene_predictor,
+                        complete  : json.results['Complete BUSCOs'],
+                        fragmented: json.results['Fragmented BUSCOs'],
+                        missing   : json.results['Missing BUSCOs']
+                    ] ]
+                }
+            assert found == [
+                Dana: [ predictor: 'miniprot', complete: 20, fragmented: 0, missing: 0 ],
+                Dmel: [ predictor: 'miniprot', complete: 20, fragmented: 0, missing: 0 ],
+                Dpse: [ predictor: 'miniprot', complete: 20, fragmented: 0, missing: 0 ],
+                Dgre_poor: [ predictor: 'miniprot', complete: 14, fragmented: 3, missing: 3 ],
+                Dsim_poor: [ predictor: 'miniprot', complete: 10, fragmented: 5, missing: 5 ],
+                Dvir: [ predictor: 'miniprot', complete: 20, fragmented: 0, missing: 0 ],
+                Dyak: [ predictor: 'miniprot', complete: 20, fragmented: 0, missing: 0 ],
+            ]
+        }
+    }
+
+    test("-profile test with an unknown predictor") {
+
+        options "-stub"
+
+        when {
+            params {
+                busco_predictor = 'augustus'
+                outdir          = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('busco_predictor')
+        }
+    }
+
+    test("-profile test with a lineage directory") {
+
+        options "-stub"
+
+        when {
+            params {
+                def lineage = new File("$outputDir/lineage/insecta_odb12")
+                lineage.mkdirs()
+                busco_lineage_path = lineage.absolutePath
+                outdir             = "$outputDir/results"
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.trace.succeeded().count { task -> task.name.contains('BUSCO_BUSCO') } == 7
+        }
+    }
+
+    test("-profile test with a lineage directory of another name") {
+
+        options "-stub"
+
+        when {
+            params {
+                def lineage = new File("$outputDir/lineage/embryophyta_odb12")
+                lineage.mkdirs()
+                busco_lineage_path = lineage.absolutePath
+                outdir             = "$outputDir/results"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\n').contains('--busco_lineage insecta_odb12 does not match')
         }
     }
 }

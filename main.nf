@@ -39,6 +39,8 @@ workflow NFCORE_GENOMEPHYLO {
     //
     GENOMEPHYLO (
         samplesheet,
+        params.busco_lineage,
+        params.busco_lineage_path,
         params.multiqc_config,
         params.multiqc_logo,
         params.multiqc_methods_description,

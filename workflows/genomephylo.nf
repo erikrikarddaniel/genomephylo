@@ -4,6 +4,8 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
+include { BUSCO_BUSCO            } from '../modules/nf-core/busco/busco/main'
+include { UNTAR as UNTAR_LINEAGE } from '../modules/nf-core/untar/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -18,7 +20,9 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_geno
 workflow GENOMEPHYLO {
 
     take:
-    ch_samplesheet // channel: samplesheet read in from --input
+    ch_genomes     // channel: [ val(meta), path(fasta) ]
+    busco_lineage
+    busco_lineage_path
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -28,6 +32,29 @@ workflow GENOMEPHYLO {
 
     def ch_versions = channel.empty()
     def ch_multiqc_files = channel.empty()
+
+    //
+    // MODULE: BUSCO gene models and marker search
+    //
+    // BUSCO only treats the lineage as a local one if it is given as a path
+    def lineage = busco_lineage
+    def ch_lineage_dir = channel.value([])
+    if (busco_lineage_path) {
+        lineage = "./${busco_lineage}"
+        def source = file(busco_lineage_path, checkIfExists: true)
+        if (busco_lineage_path ==~ /.*\.(tar|tar\.gz|tgz)$/) {
+            UNTAR_LINEAGE(channel.value([ [ id: busco_lineage ], source ]))
+            ch_lineage_dir = UNTAR_LINEAGE.out.untar.map { _meta, dir -> dir }
+        } else {
+            if (source.name != busco_lineage) {
+                error("--busco_lineage ${busco_lineage} does not match the directory name of --busco_lineage_path: ${source.name}")
+            }
+            ch_lineage_dir = channel.value(source)
+        }
+    }
+
+    BUSCO_BUSCO(ch_genomes, 'genome', lineage, ch_lineage_dir, [], true)
+    ch_multiqc_files = ch_multiqc_files.mix(BUSCO_BUSCO.out.short_summaries_txt.map { _meta, txt -> txt })
 
     //
     // Collate and save software versions

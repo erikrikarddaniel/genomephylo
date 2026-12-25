@@ -31,7 +31,9 @@
 
 <!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
      workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->2. Present QC for raw reads ([`MultiQC`](http://multiqc.info/))
+
+1. Gene models and marker search in each genome ([`BUSCO`](https://busco.ezlab.org), with MetaEuk or Miniprot)
+2. Report ([`MultiQC`](http://multiqc.info/))
 
 ## Usage
 
@@ -58,6 +60,7 @@ Now, you can run the pipeline using:
 nextflow run nf-core/genomephylo \
    -profile <docker/singularity/.../institute> \
    --input samplesheet.csv \
+   --busco_lineage insecta_odb12 \
    --outdir <OUTDIR>
 ```
 

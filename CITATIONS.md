@@ -10,6 +10,18 @@
 
 ## Pipeline tools
 
+- [BUSCO](https://doi.org/10.1093/molbev/msab199)
+
+> Manni M, Berkeley MR, Seppey M, Simão FA, Zdobnov EM. BUSCO update: novel and streamlined workflows along with broader and deeper phylogenetic coverage for scoring of eukaryotic, prokaryotic, and viral genomes. Mol Biol Evol. 2021;38(10):4647-4654. doi: 10.1093/molbev/msab199.
+
+- [MetaEuk](https://doi.org/10.1186/s40168-020-00808-x)
+
+> Levy Karin E, Mirdita M, Söding J. MetaEuk-sensitive, high-throughput gene discovery, and annotation for large-scale eukaryotic metagenomics. Microbiome. 2020;8(1). doi: 10.1186/s40168-020-00808-x.
+
+- [Miniprot](https://doi.org/10.1093/bioinformatics/btad014)
+
+> Li H. Protein-to-genome alignment with miniprot. Bioinformatics. 2023;39(1). doi: 10.1093/bioinformatics/btad014.
+
 - [MultiQC](https://pubmed.ncbi.nlm.nih.gov/27312411/)
 
 > Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics. 2016 Oct 1;32(19):3047-8. doi: 10.1093/bioinformatics/btw354. Epub 2016 Jun 16. PubMed PMID: 27312411; PubMed Central PMCID: PMC5039924.

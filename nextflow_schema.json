@@ -40,6 +40,32 @@
                 }
             }
         },
+        "busco_options": {
+            "title": "BUSCO options",
+            "type": "object",
+            "fa_icon": "fas fa-dna",
+            "description": "Gene models and marker search.",
+            "required": ["busco_lineage"],
+            "properties": {
+                "busco_lineage": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_.-]+_odb\\d+(\\.\\d+)?$",
+                    "description": "BUSCO lineage used for all genomes, e.g. insecta_odb12 or embryophyta_odb12."
+                },
+                "busco_lineage_path": {
+                    "type": "string",
+                    "format": "path",
+                    "exists": true,
+                    "description": "Local copy of the lineage: its directory or a tarball of it. Downloaded by BUSCO if not given."
+                },
+                "busco_predictor": {
+                    "type": "string",
+                    "default": "metaeuk",
+                    "enum": ["metaeuk", "miniprot"],
+                    "description": "Gene predictor that BUSCO runs on the genomes."
+                }
+            }
+        },
         "institutional_config_options": {
             "title": "Institutional config options",
             "type": "object",
@@ -194,6 +220,9 @@
     "allOf": [
         {
             "$ref": "#/$defs/input_output_options"
+        },
+        {
+            "$ref": "#/$defs/busco_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"
