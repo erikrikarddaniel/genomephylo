@@ -14,13 +14,10 @@
             "properties": {
                 "input": {
                     "type": "string",
-                    "format": "file-path",
+                    "format": "path",
                     "exists": true,
-                    "schema": "assets/schema_input.json",
-                    "mimetype": "text/csv",
-                    "pattern": "^\\S+\\.csv$",
-                    "description": "Path to comma-separated file containing information about the samples in the experiment.",
-                    "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row. See [usage docs](https://nf-co.re/genomephylo/usage#samplesheet-input).",
+                    "description": "Genomes: a comma-separated samplesheet, a directory of FASTA files or a tarball of FASTA files.",
+                    "help_text": "See [usage docs](https://nf-co.re/genomephylo/usage#genome-input).",
                     "fa_icon": "fas fa-file-csv"
                 },
                 "outdir": {

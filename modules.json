@@ -9,6 +9,11 @@
                         "branch": "master",
                         "git_sha": "98403d15b0e50edae1f3fec5eae5e24982f1fade",
                         "installed_by": ["modules"]
+                    },
+                    "untar": {
+                        "branch": "master",
+                        "git_sha": "44cf6baa3e6e0bf21b0d947642eb90df9e90c40a",
+                        "installed_by": ["modules"]
                     }
                 }
             },

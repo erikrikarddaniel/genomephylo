@@ -30,4 +30,40 @@ nextflow_pipeline {
             )
         }
     }
+
+    test("-profile test with a directory as input") {
+
+        when {
+            params {
+                def genomes = new File("$outputDir/genomes")
+                genomes.mkdirs()
+                new File(genomes, 'a.fa').text = '>s\nACGT\n'
+                input  = genomes.absolutePath
+                outdir = "$outputDir/results"
+            }
+        }
+
+        then {
+            assert workflow.success
+        }
+    }
+
+    test("-profile test with a tarball as input") {
+
+        when {
+            params {
+                def work = new File("$outputDir")
+                work.mkdirs()
+                new File(work, 'a.fa').text = '>s\nACGT\n'
+                assert [ 'tar', '-czf', "$outputDir/genomes.tar.gz", '-C', "$outputDir", 'a.fa' ].execute().waitFor() == 0
+                input  = "$outputDir/genomes.tar.gz"
+                outdir = "$outputDir/results"
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert !file("$outputDir/results/untar").exists()
+        }
+    }
 }

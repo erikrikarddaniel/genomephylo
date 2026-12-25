@@ -8,13 +8,33 @@
 
 <!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
 
-## Samplesheet input
+## Genome input
 
-The samplesheet is a comma-separated file with one row per genome, and is given with `--input`.
+`--input` takes the genomes in one of three forms:
+
+- a samplesheet with one row per genome,
+- a directory of FASTA files,
+- a tarball of FASTA files, ending in `.tar`, `.tar.gz` or `.tgz`.
 
 ```bash
---input '[path to samplesheet file]'
+--input '[path to samplesheet, directory or tarball]'
 ```
+
+FASTA files must end in `.fa`, `.fas`, `.fna` or `.fasta`, optionally followed by `.gz`.
+Genome names become the leaf labels in the trees, so they must be unique.
+They cannot contain whitespace or any of `( ) [ ] : ; , ' "`, which have a meaning in tree files.
+The pipeline stops with an error otherwise.
+
+### Directory or tarball
+
+Each FASTA file becomes one genome, named after the file without the FASTA extension.
+Other files, hidden files and subdirectories are ignored.
+A tarball with a single top-level directory is read from that directory.
+A directory has to be local or in object storage, since `https` cannot list one.
+
+### Samplesheet
+
+The samplesheet is a comma-separated file with a header row.
 
 ```csv title="samplesheet.csv"
 genome,fasta

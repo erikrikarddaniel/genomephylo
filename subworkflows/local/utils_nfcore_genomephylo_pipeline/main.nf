@@ -8,6 +8,7 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
+include { UNTAR                     } from '../../../modules/nf-core/untar/main'
 include { UTILS_NFSCHEMA_PLUGIN     } from '../../nf-core/utils_nfschema_plugin'
 include { paramsSummaryMap          } from 'plugin/nf-schema'
 include { samplesheetToList         } from 'plugin/nf-schema'
@@ -31,7 +32,7 @@ workflow PIPELINE_INITIALISATION {
     monochrome_logs   // boolean: Do not use coloured log outputs
     nextflow_cli_args //   array: List of positional nextflow CLI args
     outdir            //  string: The output directory where the results will be saved
-    input             //  string: Path to input samplesheet
+    input             //  string: Path to a samplesheet, a directory or a tarball of genomes
     help              // boolean: Display help message and exit
     help_full         // boolean: Show the full help message
     show_hidden       // boolean: Show hidden parameters in the help message
@@ -103,17 +104,16 @@ workflow PIPELINE_INITIALISATION {
     // Create channel from input file provided through params.input
     //
 
-    def genomes = samplesheetToList(input, "${projectDir}/assets/schema_input.json")
-        .collect { meta, fasta ->
-            [ [ id: meta.id ?: file(fasta).name.replaceFirst(/\.(fa|fas|fna|fasta)(\.gz)?$/, '') ], fasta ]
-        }
-
-    def duplicated = genomes.countBy { meta, _fasta -> meta.id }.findAll { _id, n -> n > 1 }.keySet()
-    if (duplicated) {
-        error("Genome names must be unique: ${duplicated.join(', ')}")
+    if (input ==~ /.*\.(tar|tar\.gz|tgz)$/) {
+        UNTAR(channel.value([ [ id: 'genomes' ], file(input, checkIfExists: true) ]))
+        ch_samplesheet = UNTAR.out.untar.flatMap { _meta, dir -> validateGenomes(genomesFromDirectory(dir, input)) }
+    } else {
+        def genomes = file(input).isDirectory()
+            ? genomesFromDirectory(file(input), input)
+            : samplesheetToList(input, "${projectDir}/assets/schema_input.json")
+                .collect { meta, fasta -> [ [ id: meta.id ?: genomeName(file(fasta)) ], fasta ] }
+        ch_samplesheet = channel.fromList(validateGenomes(genomes))
     }
-
-    ch_samplesheet = channel.fromList(genomes)
 
     emit:
     samplesheet = ch_samplesheet
@@ -170,6 +170,42 @@ workflow PIPELINE_COMPLETION {
     FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+
+//
+// Genome name of a FASTA file
+//
+def genomeName(fasta) {
+    return fasta.name.replaceFirst(/\.(fa|fas|fna|fasta)(\.gz)?$/, '')
+}
+
+//
+// Genomes from the FASTA files directly in a directory
+//
+def genomesFromDirectory(dir, input) {
+    def fastas = dir.listFiles()
+        .findAll { f -> !f.isDirectory() && !f.name.startsWith('.') && f.name ==~ /.*\.(fa|fas|fna|fasta)(\.gz)?/ }
+        .sort { f -> f.name }
+    if (!fastas) {
+        error("No FASTA files found in ${input}")
+    }
+    return fastas.collect { f -> [ [ id: genomeName(f) ], f ] }
+}
+
+//
+// Genome names become leaf labels in the trees
+//
+def validateGenomes(genomes) {
+    // Whitespace and these characters have a meaning in Newick trees
+    def unsafe = genomes.collect { meta, _fasta -> meta.id }.findAll { id -> id =~ /[\s()\[\]:;,'"]/ }
+    if (unsafe) {
+        error("Genome names cannot contain whitespace or any of ( ) [ ] : ; , ' \": ${unsafe.join(' | ')}")
+    }
+    def duplicated = genomes.countBy { meta, _fasta -> meta.id }.findAll { _id, n -> n > 1 }.keySet()
+    if (duplicated) {
+        error("Genome names must be unique: ${duplicated.join(', ')}")
+    }
+    return genomes
+}
 
 //
 // Generate methods description for MultiQC

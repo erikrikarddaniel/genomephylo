@@ -50,6 +50,7 @@ Drosophila_melanogaster,/path/to/genomes/dmel.fna.gz
 
 Each row is one genome assembly.
 The `genome` name is optional and defaults to the file name without the FASTA extension.
+Instead of a samplesheet, `--input` also takes a directory or a tarball of FASTA files.
 
 Now, you can run the pipeline using:
 

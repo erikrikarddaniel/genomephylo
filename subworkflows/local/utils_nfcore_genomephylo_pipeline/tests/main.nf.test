@@ -75,4 +75,217 @@ nextflow_workflow {
             assert workflow.stdout.join('\n').contains('Genome names must be unique: Dyak')
         }
     }
+
+    test("directory - FASTA files at the top level become genomes") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/genomes")
+                [ 'a.fna.gz', 'b.fa', 'c.fasta.gz', 'd.fas', 'notes.txt', '._a.fna.gz', 'sub/e.fa' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = "\${workDir}/genomes"
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def genomes = workflow.out.samplesheet
+                .collect { meta, fasta -> [ meta, file(fasta.toString()).name ] }
+                .sort { entry -> entry[1] }
+            assert genomes == [
+                [ [ id: 'a' ], 'a.fna.gz' ],
+                [ [ id: 'b' ], 'b.fa' ],
+                [ [ id: 'c' ], 'c.fasta.gz' ],
+                [ [ id: 'd' ], 'd.fas' ],
+            ]
+        }
+    }
+
+    test("directory - two files with one genome name fail") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/genomes")
+                [ 'x.fa', 'x.fna' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = "\${workDir}/genomes"
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\n').contains('Genome names must be unique: x')
+        }
+    }
+
+    test("directory - without FASTA files fails") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/genomes")
+                [ 'notes.txt' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = "\${workDir}/genomes"
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\n').contains('No FASTA files found')
+        }
+    }
+
+    test("directory - names that would break a tree fail, all listed") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/genomes")
+                [ 'a b.fa', 'c(d.fa', 'e)f.fa', 'g[h.fa', 'i]j.fa', 'k:l.fa', 'm;n.fa', 'o,p.fa', "q'r.fa", 's"t.fa', 'good_name-1.2.fa' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = "\${workDir}/genomes"
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            def message = workflow.stdout.join('\n').readLines().find { line -> line.contains('Genome names cannot contain') }
+            def rejected = [ 'a b', 'c(d', 'e)f', 'g[h', 'i]j', 'k:l', 'm;n', 'o,p', "q'r", 's"t' ]
+            assert rejected.every { name -> message.contains(name) }
+            assert !message.contains('good_name')
+        }
+    }
+
+    test("tarball - with a top-level directory") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/genomes")
+                [ 'a.fna.gz', 'b.fa' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+                def archive = "\${workDir}/genomes.tar.gz"
+                assert [ 'tar', '-czf', archive, '-C', "\${workDir}", 'genomes' ].execute().waitFor() == 0
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = archive
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def genomes = workflow.out.samplesheet
+                .collect { meta, fasta -> [ meta, file(fasta.toString()).name ] }
+                .sort { entry -> entry[1] }
+            assert genomes == [
+                [ [ id: 'a' ], 'a.fna.gz' ],
+                [ [ id: 'b' ], 'b.fa' ],
+            ]
+        }
+    }
+
+    test("tarball - with files at the top level") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/genomes")
+                [ 'a.fna.gz', 'b.fa' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+                def archive = "\${workDir}/genomes.tar.gz"
+                assert [ 'tar', '-czf', archive, '-C', "\${workDir}", '--transform=s,^genomes/,,', 'genomes/a.fna.gz', 'genomes/b.fa' ].execute().waitFor() == 0
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = archive
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def genomes = workflow.out.samplesheet
+                .collect { meta, fasta -> [ meta, file(fasta.toString()).name ] }
+                .sort { entry -> entry[1] }
+            assert genomes == [
+                [ [ id: 'a' ], 'a.fna.gz' ],
+                [ [ id: 'b' ], 'b.fa' ],
+            ]
+        }
+    }
 }
