@@ -288,4 +288,82 @@ nextflow_workflow {
             ]
         }
     }
+
+    test("tarball - a subdirectory beside FASTA files is ignored") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/pack/genomes")
+                [ 'a.fna.gz', 'b.fa', 'extra/c.fa' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+                def archive = "\${workDir}/genomes.tar.gz"
+                assert [ 'tar', '-czf', archive, '-C', "\${genomes}", 'a.fna.gz', 'b.fa', 'extra' ].execute().waitFor() == 0
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = archive
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def genomes = workflow.out.samplesheet
+                .collect { meta, fasta -> [ meta, file(fasta.toString()).name ] }
+                .sort { entry -> entry[1] }
+            assert genomes == [
+                [ [ id: 'a' ], 'a.fna.gz' ],
+                [ [ id: 'b' ], 'b.fa' ],
+            ]
+        }
+    }
+
+    test("tarball - of a whole folder, with the genomes in a subdirectory") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/pack/genomes")
+                [ 'a.fna.gz', 'b.fa' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+                def archive = "\${workDir}/genomes.tar.gz"
+                assert [ 'tar', '-czf', archive, '-C', "\${workDir}/pack", '.' ].execute().waitFor() == 0
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = archive
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def genomes = workflow.out.samplesheet
+                .collect { meta, fasta -> [ meta, file(fasta.toString()).name ] }
+                .sort { entry -> entry[1] }
+            assert genomes == [
+                [ [ id: 'a' ], 'a.fna.gz' ],
+                [ [ id: 'b' ], 'b.fa' ],
+            ]
+        }
+    }
 }

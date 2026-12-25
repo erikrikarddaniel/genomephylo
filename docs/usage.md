@@ -29,7 +29,7 @@ The pipeline stops with an error otherwise.
 
 Each FASTA file becomes one genome, named after the file without the FASTA extension.
 Other files, hidden files and subdirectories are ignored.
-A tarball with a single top-level directory is read from that directory.
+A tarball without FASTA files at its top level, but with a single directory there, is read from that directory.
 A directory has to be local or in object storage, since `https` cannot list one.
 
 ### Samplesheet

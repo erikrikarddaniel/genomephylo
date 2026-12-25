@@ -106,7 +106,7 @@ workflow PIPELINE_INITIALISATION {
 
     if (input ==~ /.*\.(tar|tar\.gz|tgz)$/) {
         UNTAR(channel.value([ [ id: 'genomes' ], file(input, checkIfExists: true) ]))
-        ch_samplesheet = UNTAR.out.untar.flatMap { _meta, dir -> validateGenomes(genomesFromDirectory(dir, input)) }
+        ch_samplesheet = UNTAR.out.untar.flatMap { _meta, dir -> validateGenomes(genomesFromDirectory(tarballRoot(dir), input)) }
     } else {
         def genomes = file(input).isDirectory()
             ? genomesFromDirectory(file(input), input)
@@ -178,12 +178,25 @@ def genomeName(fasta) {
     return fasta.name.replaceFirst(/\.(fa|fas|fna|fasta)(\.gz)?$/, '')
 }
 
+def isFasta(f) {
+    return !f.isDirectory() && !f.name.startsWith('.') && f.name ==~ /.*\.(fa|fas|fna|fasta)(\.gz)?/
+}
+
+//
+// The only directory of an unpacked tarball, if there are no FASTA files beside it
+//
+def tarballRoot(dir) {
+    def entries = dir.listFiles().findAll { f -> !f.name.startsWith('.') }
+    def subdirs = entries.findAll { f -> f.isDirectory() }
+    return subdirs.size() == 1 && !entries.any { f -> isFasta(f) } ? subdirs[0] : dir
+}
+
 //
 // Genomes from the FASTA files directly in a directory
 //
 def genomesFromDirectory(dir, input) {
     def fastas = dir.listFiles()
-        .findAll { f -> !f.isDirectory() && !f.name.startsWith('.') && f.name ==~ /.*\.(fa|fas|fna|fasta)(\.gz)?/ }
+        .findAll { f -> isFasta(f) }
         .sort { f -> f.name }
     if (!fastas) {
         error("No FASTA files found in ${input}")
