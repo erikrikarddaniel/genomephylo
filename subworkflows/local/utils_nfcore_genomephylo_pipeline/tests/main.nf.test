@@ -1,0 +1,78 @@
+nextflow_workflow {
+
+    name "Test PIPELINE_INITIALISATION input handling"
+    script "../main.nf"
+    workflow "PIPELINE_INITIALISATION"
+    tag "subworkflows"
+    tag "subworkflows/local"
+
+    test("samplesheet - genome name given or taken from the file name") {
+
+        when {
+            workflow {
+                """
+                def base = params.pipelines_testdata_base_path + 'genomephylo/testdata/'
+                def sheet = file("\${workDir}/samplesheet.csv")
+                sheet.text = [
+                    'genome,fasta',
+                    "melanogaster,\${base}Dmel.fna.gz",
+                    ",\${base}Dyak.fna.gz",
+                ].join('\\n')
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def genomes = workflow.out.samplesheet
+                .collect { meta, fasta -> [ meta, file(fasta.toString()).name ] }
+                .sort { entry -> entry[1] }
+            assert genomes == [
+                [ [ id: 'melanogaster' ], 'Dmel.fna.gz' ],
+                [ [ id: 'Dyak' ], 'Dyak.fna.gz' ],
+            ]
+        }
+    }
+
+    test("samplesheet - a given name equal to a file name fails") {
+
+        when {
+            workflow {
+                """
+                def base = params.pipelines_testdata_base_path + 'genomephylo/testdata/'
+                def sheet = file("\${workDir}/samplesheet.csv")
+                sheet.text = [
+                    'genome,fasta',
+                    "Dyak,\${base}Dmel.fna.gz",
+                    ",\${base}Dyak.fna.gz",
+                ].join('\\n')
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\n').contains('Genome names must be unique: Dyak')
+        }
+    }
+}

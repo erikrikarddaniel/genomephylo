@@ -40,19 +40,20 @@ The samplesheet columns are:
 
 `--busco_lineage` is required and applies to every genome in a run, since genomes can only be compared on a shared marker set, for example `insecta_odb12` or `embryophyta_odb12`.
 BUSCO's auto-lineage mode is therefore not offered.
+`--busco_predictor` chooses between `metaeuk` (default) and `miniprot`.
 Insects and plants are separate runs.
 
 ## Steps
 
-| #   | Step                          | Tool                          | Component                               |
-| --- | ----------------------------- | ----------------------------- | --------------------------------------- |
-| 1   | Gene models and marker search | BUSCO, genome mode (Miniprot) | nf-core `busco/busco`                   |
-| 2   | Marker selection              | Python                        | local                                   |
-| 3   | Alignment, per marker         | MAFFT, Clustal Omega          | nf-core `mafft/align`, `clustalo/align` |
-| 4   | Masking, per marker           | BMGE                          | local, no nf-core module yet            |
-| 5   | Concatenation                 | Python                        | local                                   |
-| 6   | Tree                          | RAxML-NG                      | nf-core `raxmlng/search`                |
-| 7   | Report                        | MultiQC                       | in the template                         |
+| #   | Step                          | Tool                                    | Component                               |
+| --- | ----------------------------- | --------------------------------------- | --------------------------------------- |
+| 1   | Gene models and marker search | BUSCO, genome mode (MetaEuk by default) | nf-core `busco/busco`                   |
+| 2   | Marker selection              | Python                                  | local                                   |
+| 3   | Alignment, per marker         | MAFFT, Clustal Omega                    | nf-core `mafft/align`, `clustalo/align` |
+| 4   | Masking, per marker           | BMGE                                    | local, no nf-core module yet            |
+| 5   | Concatenation                 | Python                                  | local                                   |
+| 6   | Tree                          | RAxML-NG                                | nf-core `raxmlng/search`                |
+| 7   | Report                        | MultiQC                                 | in the template                         |
 
 ### Gene models
 
@@ -75,7 +76,7 @@ The step writes a genome by marker table, so that a dropped genome or marker is 
 The insect and plant lineages have more than a thousand markers (1,367 in `insecta_odb10`, 1,614 in `embryophyta_odb10`).
 
 - Alignment and masking are one task per marker, using the nf-core modules, with job arrays on clusters. Batching markers in a local module is the fallback if this is too slow.
-- Miniprot memory grows with genome size, and plant genomes can be very large.
+- Gene prediction memory and run time grow with genome size, and plant genomes can be very large.
 - A RAxML-NG analysis with one partition per marker is expensive, so an unpartitioned run should also be possible.
 
 ### Concatenation
@@ -100,7 +101,8 @@ The report should show where the two species trees disagree.
 
 Postponed: protein alignments avoid extracting coding sequences, back-translation and codon-aware masking.
 When added, note that BUSCO in Miniprot mode writes proteins and GFF files, but [no nucleotide sequences](https://busco.ezlab.org/busco_userguide).
-The coding sequences then have to be cut out of the genome with the GFF coordinates, or BUSCO run in MetaEuk mode.
+The default predictor, MetaEuk, also writes nucleotide sequences.
+With Miniprot, the coding sequences have to be cut out of the genome with the GFF coordinates.
 The GFF files should be published from the start.
 
 ### Placement

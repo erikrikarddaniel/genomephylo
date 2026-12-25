@@ -74,7 +74,7 @@
     <text x="750" y="594">RAxML-NG, per marker</text>
     <text x="445" y="594">ASTRAL</text>
     <text x="137" y="190">insects, plants (FASTA)</text>
-    <text x="597" y="187">BUSCO genome mode (Miniprot)</text>
+    <text x="597" y="187">BUSCO genome mode (MetaEuk)</text>
     <text x="1055" y="187">single-copy, shared</text>
     <text x="1055" y="395">MAFFT | Clustal Omega</text>
     <text x="1055" y="422" fill="#6b6b6b">later: codon alignments</text>
