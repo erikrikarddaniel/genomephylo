@@ -183,7 +183,7 @@ nextflow_workflow {
             workflow {
                 """
                 def genomes = file("\${workDir}/genomes")
-                [ 'a b.fa', 'c(d.fa', 'e)f.fa', 'g[h.fa', 'i]j.fa', 'k:l.fa', 'm;n.fa', 'o,p.fa', "q'r.fa", 's"t.fa', 'good_name-1.2.fa' ].each { name ->
+                [ 'a b.fa', 'c(d.fa', 'e)f.fa', 'g[h.fa', 'i]j.fa', 'k:l.fa', 'm;n.fa', 'o,p.fa', "q'r.fa", 's"t.fa', 'u&v.fa', 'w|x.fa', 'y\\\$z.fa', '-lead.fa', 'good_name-1.2+x=y@z#1.fa' ].each { name ->
                     def f = genomes.resolve(name)
                     f.parent.mkdirs()
                     f.text = '>s\\nACGT\\n'
@@ -205,7 +205,7 @@ nextflow_workflow {
         then {
             assert workflow.failed
             def message = workflow.stdout.join('\n').readLines().find { line -> line.contains('Genome names cannot contain') }
-            def rejected = [ 'a b', 'c(d', 'e)f', 'g[h', 'i]j', 'k:l', 'm;n', 'o,p', "q'r", 's"t' ]
+            def rejected = [ 'a b', 'c(d', 'e)f', 'g[h', 'i]j', 'k:l', 'm;n', 'o,p', "q'r", 's"t', 'u&v', 'w|x', 'y$z', '-lead' ]
             assert rejected.every { name -> message.contains(name) }
             assert !message.contains('good_name')
         }
@@ -364,6 +364,117 @@ nextflow_workflow {
                 [ [ id: 'a' ], 'a.fna.gz' ],
                 [ [ id: 'b' ], 'b.fa' ],
             ]
+        }
+    }
+
+    test("samplesheet - numeric names are kept as written, extensions may be upper case") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/genomes")
+                [ 'x.FNA.gz', 'y.fa', 'z.Fasta' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+                def sheet = file("\${workDir}/samplesheet.csv")
+                sheet.text = [ 'genome,fasta', "007,\${genomes}/x.FNA.gz", "1,\${genomes}/y.fa", ",\${genomes}/z.Fasta" ].join('\\n')
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def genomes = workflow.out.samplesheet
+                .collect { meta, fasta -> [ meta, file(fasta.toString()).name ] }
+                .sort { entry -> entry[1] }
+            assert genomes == [
+                [ [ id: '007' ], 'x.FNA.gz' ],
+                [ [ id: '1' ], 'y.fa' ],
+                [ [ id: 'z' ], 'z.Fasta' ],
+            ]
+        }
+    }
+
+    test("directory - extensions in any case") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/genomes")
+                [ 'a.FNA.gz', 'b.fa.GZ', 'c.Fasta' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = "\${workDir}/genomes"
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def genomes = workflow.out.samplesheet
+                .collect { meta, fasta -> [ meta, file(fasta.toString()).name ] }
+                .sort { entry -> entry[1] }
+            assert genomes == [
+                [ [ id: 'a' ], 'a.FNA.gz' ],
+                [ [ id: 'b' ], 'b.fa.GZ' ],
+                [ [ id: 'c' ], 'c.Fasta' ],
+            ]
+        }
+    }
+
+    test("tarball - a bad name is reported") {
+
+        when {
+            workflow {
+                """
+                def genomes = file("\${workDir}/genomes")
+                [ 'a b.fa' ].each { name ->
+                    def f = genomes.resolve(name)
+                    f.parent.mkdirs()
+                    f.text = '>s\\nACGT\\n'
+                }
+                def archive = "\${workDir}/genomes.tar.gz"
+                assert [ 'tar', '-czf', archive, '-C', "\${genomes}", 'a b.fa' ].execute().waitFor() == 0
+
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "$outputDir"
+                input[5] = archive
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\n').contains('Genome names cannot contain')
         }
     }
 }

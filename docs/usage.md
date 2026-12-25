@@ -22,8 +22,9 @@
 
 FASTA files must end in `.fa`, `.fas`, `.fna` or `.fasta`, optionally followed by `.gz`.
 Genome names become the leaf labels in the trees, so they must be unique.
-They cannot contain whitespace or any of `( ) [ ] : ; , ' "`, which have a meaning in tree files.
+They can contain letters `A-Z`, digits and `. _ + = @ # -`, and must start with a letter, a digit or `_`.
 The pipeline stops with an error otherwise.
+The extensions may be written in any case.
 
 ### Directory or tarball
 

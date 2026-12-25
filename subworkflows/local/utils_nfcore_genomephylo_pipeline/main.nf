@@ -106,12 +106,20 @@ workflow PIPELINE_INITIALISATION {
 
     if (input ==~ /.*\.(tar|tar\.gz|tgz)$/) {
         UNTAR(channel.value([ [ id: 'genomes' ], file(input, checkIfExists: true) ]))
-        ch_samplesheet = UNTAR.out.untar.flatMap { _meta, dir -> validateGenomes(genomesFromDirectory(tarballRoot(dir), input)) }
+        ch_samplesheet = UNTAR.out.untar.flatMap { _meta, dir ->
+            try {
+                return validateGenomes(genomesFromDirectory(tarballRoot(dir), input))
+            } catch (Exception e) {
+                // An error thrown inside an operator is otherwise only written to the log file
+                log.error(e.cause?.message ?: e.message)
+                throw e
+            }
+        }
     } else {
         def genomes = file(input).isDirectory()
             ? genomesFromDirectory(file(input), input)
             : samplesheetToList(input, "${projectDir}/assets/schema_input.json")
-                .collect { meta, fasta -> [ [ id: meta.id ?: genomeName(file(fasta)) ], fasta ] }
+                .collect { meta, fasta -> [ [ id: meta.id ? meta.id.toString() : genomeName(file(fasta)) ], fasta ] }
         ch_samplesheet = channel.fromList(validateGenomes(genomes))
     }
 
@@ -175,11 +183,11 @@ workflow PIPELINE_COMPLETION {
 // Genome name of a FASTA file
 //
 def genomeName(fasta) {
-    return fasta.name.replaceFirst(/\.(fa|fas|fna|fasta)(\.gz)?$/, '')
+    return fasta.name.replaceFirst(/(?i)\.(fa|fas|fna|fasta)(\.gz)?$/, '')
 }
 
 def isFasta(f) {
-    return !f.isDirectory() && !f.name.startsWith('.') && f.name ==~ /.*\.(fa|fas|fna|fasta)(\.gz)?/
+    return !f.isDirectory() && !f.name.startsWith('.') && f.name ==~ /(?i).*\.(fa|fas|fna|fasta)(\.gz)?/
 }
 
 //
@@ -208,10 +216,10 @@ def genomesFromDirectory(dir, input) {
 // Genome names become leaf labels in the trees
 //
 def validateGenomes(genomes) {
-    // Whitespace and these characters have a meaning in Newick trees
-    def unsafe = genomes.collect { meta, _fasta -> meta.id }.findAll { id -> id =~ /[\s()\[\]:;,'"]/ }
+    // Names end up in shell commands, file names and Newick trees
+    def unsafe = genomes.collect { meta, _fasta -> meta.id }.findAll { id -> !(id ==~ /[A-Za-z0-9_][A-Za-z0-9._+=@#-]*/) }
     if (unsafe) {
-        error("Genome names cannot contain whitespace or any of ( ) [ ] : ; , ' \": ${unsafe.join(' | ')}")
+        error("Genome names cannot contain other than letters, digits and . _ + = @ # -, nor start with a symbol other than _: ${unsafe.join(' | ')}")
     }
     def duplicated = genomes.countBy { meta, _fasta -> meta.id }.findAll { _id, n -> n > 1 }.keySet()
     if (duplicated) {

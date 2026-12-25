@@ -213,6 +213,26 @@ nextflow_pipeline {
         }
     }
 
+    test("-profile test with an upper case extension") {
+
+        when {
+            params {
+                def genomes = new File("$outputDir/genomes")
+                genomes.mkdirs()
+                new File(genomes, 'sim.FA.GZ').bytes = new URL('https://raw.githubusercontent.com/erikrikarddaniel/test-datasets/genomephylo/testdata/Dsim_poor.fna.gz').bytes
+                input  = genomes.absolutePath
+                outdir = "$outputDir/results"
+            }
+        }
+
+        then {
+            assert workflow.success
+            def rows = new File("$outputDir/results/multiqc/multiqc_data/multiqc_busco.txt").readLines()*.split('\\t')
+            def complete = rows[0].findIndexOf { column -> column == 'complete' }
+            assert rows.drop(1).collectEntries { row -> [ row[0], row[complete] as double ] } == [ sim: 10 ]
+        }
+    }
+
     test("-profile test with an unknown predictor") {
 
         options "-stub"

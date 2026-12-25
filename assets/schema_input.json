@@ -8,7 +8,7 @@
         "type": "object",
         "properties": {
             "genome": {
-                "type": "string",
+                "type": ["string", "integer"],
                 "pattern": "^\\S+$",
                 "errorMessage": "Genome name cannot contain spaces",
                 "meta": ["id"]
@@ -17,7 +17,7 @@
                 "type": "string",
                 "format": "file-path",
                 "exists": true,
-                "pattern": "^\\S+\\.(fa|fas|fna|fasta)(\\.gz)?$",
+                "pattern": "(?i)^\\S+\\.(fa|fas|fna|fasta)(\\.gz)?$",
                 "errorMessage": "FASTA file must be provided, cannot contain spaces and must end in .fa, .fas, .fna or .fasta, optionally followed by .gz"
             }
         },

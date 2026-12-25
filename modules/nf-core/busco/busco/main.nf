@@ -93,7 +93,7 @@ process BUSCO_BUSCO {
     mkdir "\$INPUT_SEQS"
     cd "\$INPUT_SEQS"
     for FASTA in ../tmp_input/*; do
-        if [ "\${FASTA##*.}" == 'gz' ]; then
+        if [[ "\${FASTA,,}" == *.gz ]]; then
             gzip -cdf "\$FASTA" > "${meta.id}.fna"
         else
             ln -s "\$FASTA" "${meta.id}.fna"
