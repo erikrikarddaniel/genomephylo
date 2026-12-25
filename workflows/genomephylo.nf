@@ -5,6 +5,7 @@
 */
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { BUSCO_BUSCO            } from '../modules/nf-core/busco/busco/main'
+include { BUSCO_DOWNLOAD         } from '../modules/nf-core/busco/download/main'
 include { UNTAR as UNTAR_LINEAGE } from '../modules/nf-core/untar/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -36,10 +37,10 @@ workflow GENOMEPHYLO {
     //
     // MODULE: BUSCO gene models and marker search
     //
-    // BUSCO only treats the lineage as a local one if it is given as a path
     def lineage = busco_lineage
-    def ch_lineage_dir = channel.value([])
+    def ch_lineage_dir
     if (busco_lineage_path) {
+        // BUSCO only treats the lineage as a local one if it is given as a path
         lineage = "./${busco_lineage}"
         def source = file(busco_lineage_path, checkIfExists: true)
         if (busco_lineage_path ==~ /.*\.(tar|tar\.gz|tgz)$/) {
@@ -51,6 +52,9 @@ workflow GENOMEPHYLO {
             }
             ch_lineage_dir = channel.value(source)
         }
+    } else {
+        BUSCO_DOWNLOAD(channel.value(busco_lineage))
+        ch_lineage_dir = BUSCO_DOWNLOAD.out.download_dir
     }
 
     BUSCO_BUSCO(ch_genomes, 'genome', lineage, ch_lineage_dir, [], true)

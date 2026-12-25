@@ -130,6 +130,44 @@ nextflow_pipeline {
         }
     }
 
+    test("-profile test downloading the lineage once") {
+
+        config "./busco_mirror.config"
+
+        when {
+            params {
+                busco_lineage_path = null
+                outdir             = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.trace.succeeded().count { task -> task.name.contains('BUSCO_DOWNLOAD') } == 1
+            assert !file("$outputDir/busco/busco_downloads").exists()
+            def found = new File("$outputDir/busco").listFiles()
+                .findAll { f -> f.name.startsWith('short_summary') && f.name.endsWith('.json') }
+                .collectEntries { f ->
+                    def json = new groovy.json.JsonSlurper().parse(f)
+                    [ new File(json.parameters.in).name - '.fna', [
+                        predictor : json.parameters.gene_predictor,
+                        complete  : json.results['Complete BUSCOs'],
+                        fragmented: json.results['Fragmented BUSCOs'],
+                        missing   : json.results['Missing BUSCOs']
+                    ] ]
+                }
+            assert found == [
+                Dana: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+                Dmel: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+                Dpse: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+                Dgre_poor: [ predictor: 'metaeuk', complete: 13, fragmented: 1, missing: 6 ],
+                Dsim_poor: [ predictor: 'metaeuk', complete: 10, fragmented: 4, missing: 6 ],
+                Dvir: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+                Dyak: [ predictor: 'metaeuk', complete: 20, fragmented: 0, missing: 0 ],
+            ]
+        }
+    }
+
     test("-profile test with an unknown predictor") {
 
         options "-stub"
@@ -163,6 +201,7 @@ nextflow_pipeline {
         then {
             assert workflow.success
             assert workflow.trace.succeeded().count { task -> task.name.contains('BUSCO_BUSCO') } == 7
+            assert !workflow.trace.succeeded().any { task -> task.name.contains('BUSCO_DOWNLOAD') }
         }
     }
 

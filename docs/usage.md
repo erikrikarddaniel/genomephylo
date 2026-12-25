@@ -53,13 +53,23 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 
 [BUSCO](https://busco.ezlab.org) builds gene models for its marker genes in each genome and reports which ones it finds.
 
-| Parameter              | Description                                                                                                                      |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `--busco_lineage`      | Required. Lineage used for all genomes, for example `insecta_odb12` or `embryophyta_odb12`.                                      |
-| `--busco_predictor`    | Gene predictor, `metaeuk` (default) or `miniprot`.                                                                               |
-| `--busco_lineage_path` | Local copy of the lineage: its directory, named as `--busco_lineage`, or a tarball of it. Without it, each BUSCO task downloads. |
+| Parameter              | Description                                                                                                                                   |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--busco_lineage`      | Required. Lineage used for all genomes, for example `insecta_odb12` or `embryophyta_odb12`.                                                   |
+| `--busco_predictor`    | Gene predictor, `metaeuk` (default) or `miniprot`.                                                                                            |
+| `--busco_lineage_path` | Local copy of the lineage: its directory, named as `--busco_lineage`, or a tarball of it. Without it, the lineage is downloaded once per run. |
 
-For large runs, or without internet access, give a local copy.
+For runs without internet access, give a local copy.
+
+If the BUSCO download server cannot be reached, BUSCO's storage can be used instead, with a config file passed with `-c`:
+
+```groovy
+process {
+    withName: 'BUSCO_DOWNLOAD' {
+        ext.args = '--opt-out-run-stats --download_base_url https://busco-data.s3.amazonaws.com/'
+    }
+}
+```
 
 ## Running the pipeline
 
