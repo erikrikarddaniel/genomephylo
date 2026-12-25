@@ -217,9 +217,9 @@ def genomesFromDirectory(dir, input) {
 //
 def validateGenomes(genomes) {
     // Names end up in shell commands, file names and Newick trees
-    def unsafe = genomes.collect { meta, _fasta -> meta.id }.findAll { id -> !(id ==~ /[A-Za-z0-9_][A-Za-z0-9._+=@#-]*/) }
+    def unsafe = genomes.collect { meta, _fasta -> meta.id }.findAll { id -> !(id ==~ /[A-Za-z0-9_][A-Za-z0-9._+@#-]*/) }
     if (unsafe) {
-        error("Genome names cannot contain other than letters, digits and . _ + = @ # -, nor start with a symbol other than _: ${unsafe.join(' | ')}")
+        error("Genome names cannot contain other than letters, digits and . _ + @ # -, nor start with a symbol other than _: ${unsafe.join(' | ')}")
     }
     def duplicated = genomes.countBy { meta, _fasta -> meta.id }.findAll { _id, n -> n > 1 }.keySet()
     if (duplicated) {

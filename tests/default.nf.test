@@ -229,13 +229,13 @@ nextflow_pipeline {
         }
     }
 
-    test("-profile test with an upper case extension") {
+    test("-profile test with an upper case extension and punctuation in the name") {
 
         when {
             params {
                 def genomes = new File("$outputDir/genomes")
                 genomes.mkdirs()
-                new File(genomes, 'sim.FA.GZ').bytes = new URL('https://raw.githubusercontent.com/erikrikarddaniel/test-datasets/genomephylo/testdata/Dsim_poor.fna.gz').bytes
+                new File(genomes, 's.i_m-1+x@y#z.FA.GZ').bytes = new URL('https://raw.githubusercontent.com/erikrikarddaniel/test-datasets/genomephylo/testdata/Dsim_poor.fna.gz').bytes
                 input  = genomes.absolutePath
                 outdir = "$outputDir/results"
             }
@@ -245,7 +245,7 @@ nextflow_pipeline {
             assert workflow.success
             def rows = new File("$outputDir/results/multiqc/multiqc_data/multiqc_busco.txt").readLines()*.split('\\t')
             def complete = rows[0].findIndexOf { column -> column == 'complete' }
-            assert rows.drop(1).collectEntries { row -> [ row[0], row[complete] as double ] } == [ sim: 10 ]
+            assert rows.drop(1).collectEntries { row -> [ row[0], row[complete] as double ] } == [ 's.i_m-1+x@y#z': 10 ]
         }
     }
 
