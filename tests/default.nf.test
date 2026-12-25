@@ -186,6 +186,33 @@ nextflow_pipeline {
         }
     }
 
+    test("-profile test with two genomes of the same file name") {
+
+        when {
+            params {
+                def base = 'https://raw.githubusercontent.com/erikrikarddaniel/test-datasets/genomephylo/testdata'
+                def sheet = 'genome,fasta\n'
+                [ mel: 'Dmel', sim: 'Dsim_poor' ].each { name, source ->
+                    def dir = new File("$outputDir/genomes/$name")
+                    dir.mkdirs()
+                    def fasta = new File(dir, 'assembly.fna.gz')
+                    fasta.bytes = new URL("$base/${source}.fna.gz").bytes
+                    sheet += "$name,$fasta\n"
+                }
+                new File("$outputDir/genomes/samplesheet.csv").text = sheet
+                input  = "$outputDir/genomes/samplesheet.csv"
+                outdir = "$outputDir/results"
+            }
+        }
+
+        then {
+            assert workflow.success
+            def rows = new File("$outputDir/results/multiqc/multiqc_data/multiqc_busco.txt").readLines()*.split('\t')
+            def complete = rows[0].findIndexOf { column -> column == 'complete' }
+            assert rows.drop(1).collectEntries { row -> [ row[0], row[complete] as double ] } == [ mel: 20, sim: 10 ]
+        }
+    }
+
     test("-profile test with an unknown predictor") {
 
         options "-stub"

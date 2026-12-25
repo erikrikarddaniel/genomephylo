@@ -3,7 +3,25 @@ Changes in component 'nf-core/busco/busco'
 Changes in 'busco/busco/main.nf':
 --- modules/nf-core/busco/busco/main.nf
 +++ modules/nf-core/busco/busco/main.nf
-@@ -125,6 +125,13 @@
+@@ -88,14 +88,15 @@
+     fi
+ 
+     # Ensure the input is uncompressed
++    # BUSCO names its results after the file, and file names need not be unique
+     INPUT_SEQS=input_seqs
+     mkdir "\$INPUT_SEQS"
+     cd "\$INPUT_SEQS"
+     for FASTA in ../tmp_input/*; do
+         if [ "\${FASTA##*.}" == 'gz' ]; then
+-            gzip -cdf "\$FASTA" > \$( basename "\$FASTA" .gz )
++            gzip -cdf "\$FASTA" > "${meta.id}.fna"
+         else
+-            ln -s "\$FASTA" .
++            ln -s "\$FASTA" "${meta.id}.fna"
+         fi
+     done
+     cd ..
+@@ -125,6 +126,13 @@
      ' ${prefix}-busco/batch_summary.txt
      mv ${prefix}-busco/*/short_summary.*.{json,txt} . || echo "Short summaries were not available: No genes were found."
      mv ${prefix}-busco/logs/busco.log ${prefix}-busco.log

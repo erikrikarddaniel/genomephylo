@@ -76,10 +76,10 @@
                 "pipeline_info/nf_core_genomephylo_software_mqc_versions.yml"
             ],
             [
-                "busco_plot_insecta_odb12.txt:md5,849dff95988da5dd83ddc39ff4957e14",
-                "multiqc_busco.txt:md5,eb067735ce80a03d52c45ae2809137f3",
+                "busco_plot_insecta_odb12.txt:md5,d1dcfb505bc46daf114678a6908c90fb",
+                "multiqc_busco.txt:md5,f7f4901fd30e125a787fbfa250aa1337",
                 "multiqc_citations.txt:md5,f7a1be5b698af01c2993c9f76f3647f9",
-                "multiqc_general_stats.txt:md5,385edaefc57e75e4edd3178e6a94099f"
+                "multiqc_general_stats.txt:md5,dea53b09c780faebb9cca04c2825f460"
             ],
             [
                 "full_table.tsv:md5,ebab98f3fad0ba25d50dae1491c2de9d",
@@ -91,7 +91,7 @@
                 "full_table.tsv:md5,526a38fe7b825a67e22aa21f1f387e61"
             ]
         ],
-        "timestamp": "2026-12-25T12:44:55.294739937",
+        "timestamp": "2026-12-25T16:07:04.324151141",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

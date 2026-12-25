@@ -88,14 +88,15 @@ process BUSCO_BUSCO {
     fi
 
     # Ensure the input is uncompressed
+    # BUSCO names its results after the file, and file names need not be unique
     INPUT_SEQS=input_seqs
     mkdir "\$INPUT_SEQS"
     cd "\$INPUT_SEQS"
     for FASTA in ../tmp_input/*; do
         if [ "\${FASTA##*.}" == 'gz' ]; then
-            gzip -cdf "\$FASTA" > \$( basename "\$FASTA" .gz )
+            gzip -cdf "\$FASTA" > "${meta.id}.fna"
         else
-            ln -s "\$FASTA" .
+            ln -s "\$FASTA" "${meta.id}.fna"
         fi
     done
     cd ..
