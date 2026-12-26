@@ -111,4 +111,27 @@ nextflow_workflow {
             assert workflow.trace.failed().size() == 1
         }
     }
+
+    test("a task that keeps running out of memory does not kill the others") {
+
+        config "./out_of_memory.config"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ 'bad.faa', '>a\\nMKTAY\\n>b\\nMKTAY\\n>c\\nMKTAY\\n>d\\nMKTAY\\n' ],
+                    [ 'good.faa', '>a\\nMKTAY\\n>b\\nMKTAY\\n>c\\nMKTAY\\n>d\\nMKTAY\\n' ]
+                ).collectFile { name, text -> [ name, text ] }.toList()
+                input[1] = 'clustalo'
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.trace.failed().size() == 2
+            assert workflow.trace.succeeded().size() == 1
+        }
+    }
 }
