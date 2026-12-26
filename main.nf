@@ -44,6 +44,7 @@ workflow NFCORE_GENOMEPHYLO {
         params.min_marker_occupancy,
         params.min_genome_occupancy,
         params.aligner,
+        params.substitution_model,
         params.multiqc_config,
         params.multiqc_logo,
         params.multiqc_methods_description,

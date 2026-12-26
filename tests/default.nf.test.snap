@@ -8,6 +8,9 @@
                 "BUSCO_BUSCO": {
                     "busco": "6.1.0"
                 },
+                "CONCATENATE_MARKERS": {
+                    "python": "3.12.2"
+                },
                 "MAFFT_ALIGN": {
                     "mafft": 7.52,
                     "pigz": 2.8
@@ -131,22 +134,31 @@
                 "multiqc/multiqc_data/multiqc_marker_selection.txt",
                 "multiqc/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/multiqc_data/multiqc_sources.txt",
+                "multiqc/multiqc_data/multiqc_supermatrix.txt",
                 "multiqc/multiqc_plots",
                 "multiqc/multiqc_plots/pdf",
                 "multiqc/multiqc_plots/pdf/busco_plot_insecta_odb12-cnt.pdf",
                 "multiqc/multiqc_plots/pdf/busco_plot_insecta_odb12-pct.pdf",
                 "multiqc/multiqc_plots/pdf/marker_selection.pdf",
+                "multiqc/multiqc_plots/pdf/supermatrix.pdf",
                 "multiqc/multiqc_plots/png",
                 "multiqc/multiqc_plots/png/busco_plot_insecta_odb12-cnt.png",
                 "multiqc/multiqc_plots/png/busco_plot_insecta_odb12-pct.png",
                 "multiqc/multiqc_plots/png/marker_selection.png",
+                "multiqc/multiqc_plots/png/supermatrix.png",
                 "multiqc/multiqc_plots/svg",
                 "multiqc/multiqc_plots/svg/busco_plot_insecta_odb12-cnt.svg",
                 "multiqc/multiqc_plots/svg/busco_plot_insecta_odb12-pct.svg",
                 "multiqc/multiqc_plots/svg/marker_selection.svg",
+                "multiqc/multiqc_plots/svg/supermatrix.svg",
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
-                "pipeline_info/nf_core_genomephylo_software_mqc_versions.yml"
+                "pipeline_info/nf_core_genomephylo_software_mqc_versions.yml",
+                "supermatrix",
+                "supermatrix/empty_genomes.txt",
+                "supermatrix/partitions.txt",
+                "supermatrix/supermatrix.fas",
+                "supermatrix/supermatrix_mqc.tsv"
             ],
             [
                 "102513at50557.fas:md5,3d43c6a1d08ab803a08e0b1948e64735",
@@ -205,7 +217,12 @@
                 "multiqc_busco.txt:md5,f7f4901fd30e125a787fbfa250aa1337",
                 "multiqc_citations.txt:md5,f7a1be5b698af01c2993c9f76f3647f9",
                 "multiqc_general_stats.txt:md5,dea53b09c780faebb9cca04c2825f460",
-                "multiqc_marker_selection.txt:md5,29d4284cf39a8cdde156a5db35a6b1fd"
+                "multiqc_marker_selection.txt:md5,29d4284cf39a8cdde156a5db35a6b1fd",
+                "multiqc_supermatrix.txt:md5,afc1319ba0eb0200f6e515089403f412",
+                "empty_genomes.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "partitions.txt:md5,9741cac42904f78171fc038223805ce3",
+                "supermatrix.fas:md5,bf9befe0ddeeb852f3de26d030c8466d",
+                "supermatrix_mqc.tsv:md5,465b37ae569313c3f167e92cb4e52177"
             ],
             [
                 "full_table.tsv:md5,ebab98f3fad0ba25d50dae1491c2de9d",
@@ -217,7 +234,7 @@
                 "full_table.tsv:md5,526a38fe7b825a67e22aa21f1f387e61"
             ]
         ],
-        "timestamp": "2026-12-26T15:10:59.915814005",
+        "timestamp": "2026-12-26T17:38:52.60905481",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

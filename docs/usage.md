@@ -113,6 +113,17 @@ Other settings can be given with `ext.args` for `BMGE` in a config file, for exa
 BMGE writes `U` (selenocysteine) and other rare residue letters as `X`.
 A marker with no column left is named in a warning, and the pipeline stops if no marker has any column left.
 
+## Supermatrix
+
+The masked alignments are joined in the order of the marker names, with gaps where a genome lacks a marker.
+
+| Parameter              | Default | Description                                               |
+| ---------------------- | ------- | --------------------------------------------------------- |
+| `--substitution_model` | `LG+G4` | Model of every partition, in RAxML-NG notation, for trees |
+
+A genome without any residue in the supermatrix is left out with a warning, since tree programs cannot use it.
+The pipeline stops if fewer than 4 genomes are left.
+
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:

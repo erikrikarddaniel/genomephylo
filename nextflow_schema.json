@@ -102,6 +102,21 @@
                 }
             }
         },
+        "tree_options": {
+            "title": "Tree options",
+            "type": "object",
+            "fa_icon": "fas fa-tree",
+            "description": "The supermatrix of all markers and its tree.",
+            "properties": {
+                "substitution_model": {
+                    "type": "string",
+                    "default": "LG+G4",
+                    "pattern": "^[^,\\s]+$",
+                    "description": "Substitution model of every partition, in RAxML-NG notation.",
+                    "errorMessage": "A substitution model cannot contain spaces or commas."
+                }
+            }
+        },
         "institutional_config_options": {
             "title": "Institutional config options",
             "type": "object",
@@ -265,6 +280,9 @@
         },
         {
             "$ref": "#/$defs/alignment_options"
+        },
+        {
+            "$ref": "#/$defs/tree_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"

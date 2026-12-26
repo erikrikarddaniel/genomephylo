@@ -85,6 +85,26 @@ nextflow_pipeline {
             }
             assert removed > 0
             assert new File("$outputDir/masking").listFiles().size() == alignments.size()
+            // Every partition holds the masked sequence of each genome, or gaps where it has none
+            def supermatrix = fasta(new File("$outputDir/supermatrix/supermatrix.fas"))
+            assert supermatrix*.getAt(0) == [ 'Dana', 'Dgre_poor', 'Dmel', 'Dpse', 'Dsim_poor', 'Dvir', 'Dyak' ]
+            def partitions = new File("$outputDir/supermatrix/partitions.txt").readLines().collect { line ->
+                def part = line =~ /^LG\+G4, (\S+) = (\d+)-(\d+)$/
+                assert part.matches()
+                [ part.group(1), part.group(2) as int, part.group(3) as int ]
+            }
+            assert partitions*.getAt(0) == proteins*.name.collect { name -> name - '.faa' }.sort()
+            def end = 0
+            partitions.each { marker, first, last ->
+                assert first == end + 1
+                end = last
+                def masked = fasta(new File("$outputDir/masking/${marker}.bmge.fas")).collectEntries { record -> [ record[0], record[1] ] }
+                supermatrix.each { genome, sequence ->
+                    assert sequence.substring(first - 1, last) == (masked[genome] ?: '-' * (last - first + 1))
+                }
+            }
+            assert supermatrix.every { record -> record[1].length() == end }
+            assert report.contains("16 of 16 selected markers, 7 genomes, $end columns")
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions

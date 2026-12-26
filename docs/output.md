@@ -16,6 +16,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [Marker selection](#marker-selection) - Markers and genomes for the trees
 - [Alignment](#alignment) - One alignment per marker
 - [Masking](#masking) - Alignments without gappy and variable columns
+- [Supermatrix](#supermatrix) - All markers in one alignment
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
@@ -78,6 +79,21 @@ Aligned proteins in FASTA format, one file per selected marker with at least 4 s
 
 The alignments without the columns that [BMGE removes](usage.md#masking), in FASTA format.
 The file of a marker with no column left is empty.
+
+### Supermatrix
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `supermatrix/`
+  - `supermatrix.fas`: one sequence per genome, the masked alignments of all markers after each other.
+  - `partitions.txt`: the model and columns of each marker, in [RAxML-NG partition format](https://github.com/amkozlov/raxml-ng/wiki/Input-data#multiple-models).
+  - `empty_genomes.txt`: genomes left out for lack of residues, usually none.
+  - `supermatrix_mqc.tsv`: genomes and columns of each selected marker, also shown in the report.
+
+</details>
+
+A selected marker with 0 columns in the report had fewer than 4 sequences, or no column left after [masking](usage.md#masking).
 
 ### MultiQC
 
