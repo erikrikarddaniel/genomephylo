@@ -72,6 +72,19 @@ nextflow_pipeline {
                 assert aligned.collect { record -> record[1].length() }.unique().size() == 1
                 assert aligned.collect { record -> [ record[0], record[1].replace('-', '') ] } == fasta(new File("$outputDir/marker_selection/proteins/${f.name - '.fas'}.faa"))
             }
+            // Masking only removes columns
+            def columns = { rows -> rows.collect { row -> row[1].toList() }.transpose()*.join() }
+            def removed = alignments.sum { f ->
+                def aligned = fasta(f)
+                def masked = fasta(new File("$outputDir/masking/${f.name - '.fas'}.bmge.fas"))
+                assert masked*.getAt(0) == aligned*.getAt(0)
+                assert masked.collect { record -> record[1].length() }.unique().size() == 1
+                def rest = columns(aligned).iterator()
+                assert columns(masked).every { column -> rest.any { other -> other == column } }
+                aligned[0][1].length() - masked[0][1].length()
+            }
+            assert removed > 0
+            assert new File("$outputDir/masking").listFiles().size() == alignments.size()
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
@@ -172,6 +185,19 @@ nextflow_pipeline {
                 assert aligned.collect { record -> record[1].length() }.unique().size() == 1
                 assert aligned.collect { record -> [ record[0], record[1].replace('-', '') ] } == fasta(new File("$outputDir/marker_selection/proteins/${f.name - '.aln'}.faa"))
             }
+            // Masking only removes columns
+            def columns = { rows -> rows.collect { row -> row[1].toList() }.transpose()*.join() }
+            def removed = alignments.sum { f ->
+                def aligned = fasta(f)
+                def masked = fasta(new File("$outputDir/masking/${f.name - '.aln'}.bmge.fas"))
+                assert masked*.getAt(0) == aligned*.getAt(0)
+                assert masked.collect { record -> record[1].length() }.unique().size() == 1
+                def rest = columns(aligned).iterator()
+                assert columns(masked).every { column -> rest.any { other -> other == column } }
+                aligned[0][1].length() - masked[0][1].length()
+            }
+            assert removed > 0
+            assert new File("$outputDir/masking").listFiles().size() == alignments.size()
         }
     }
 

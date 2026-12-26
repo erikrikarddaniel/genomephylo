@@ -1,0 +1,93 @@
+nextflow_process {
+
+    name "Test Process BMGE"
+    script "../main.nf"
+    process "BMGE"
+
+    // Columns 11-16 are gaps in half of the genomes. The U shows that BMGE writes it as X
+    test("removes gappy columns and keeps the genome names") {
+
+        when {
+            process {
+                """
+                def records = [ 's.i_m-1+x@y#z', 'b|c', 'c', 'd', 'e', 'f' ].withIndex().collect { name, i ->
+                    '>' + name + '\\nMKWYAUDEFG' + (i < 3 ? 'ACDEFG' : '------') + 'HIKLMNPQRS\\n'
+                }
+                input[0] = channel.of([ 'm1.fas', records.join('') ])
+                    .collectFile { name, text -> [ name, text ] }
+                    .map { fasta -> [ [ id: 'm1' ], fasta ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def masked = path(process.out.alignment[0][1])
+            assert masked.fileName.toString() == 'm1.bmge.fas'
+            assert masked.text.readLines() == [ 's.i_m-1+x@y#z', 'b|c', 'c', 'd', 'e', 'f' ]
+                .collectMany { name -> [ '>' + name, 'MKWYAXDEFGHIKLMNPQRS' ] }
+            // The wrapper's own 128 GB heap has to be overridden
+            assert masked.parent.resolve('.command.err').text.contains('Picked up _JAVA_OPTIONS: -Xmx')
+            assert process.out.findAll { key, val -> key.startsWith('versions') }
+                .collectMany { key, val -> val }
+                .collect { version -> version[1..2] } == [ [ 'bmge', '1.12' ] ]
+        }
+    }
+
+    test("an alignment with no column left gives an empty file") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([ 'm1.fas', '>a\\nMKWYA-----\\n>b\\n-----CDEFG\\n>c\\nHIKLM-----\\n>d\\n-----NPQRS\\n' ])
+                    .collectFile { name, text -> [ name, text ] }
+                    .map { fasta -> [ [ id: 'm1' ], fasta ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert path(process.out.alignment[0][1]).text == ''
+        }
+    }
+
+    // BMGE exits 0 when it cannot read its input
+    test("an unreadable alignment fails the task") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of([ 'm1.fas', 'not fasta\\n' ])
+                    .collectFile { name, text -> [ name, text ] }
+                    .map { fasta -> [ [ id: 'm1' ], fasta ] }
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert process.stdout.join('\n').contains('problem with the alignment inside the file')
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = channel.of([ 'm1.fas', '>a\\nMK\\n' ])
+                    .collectFile { name, text -> [ name, text ] }
+                    .map { fasta -> [ [ id: 'm1' ], fasta ] }
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert path(process.out.alignment[0][1]).fileName.toString() == 'm1.bmge.fas'
+        }
+    }
+}

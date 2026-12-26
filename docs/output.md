@@ -15,6 +15,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [BUSCO](#busco) - Gene models and marker search per genome
 - [Marker selection](#marker-selection) - Markers and genomes for the trees
 - [Alignment](#alignment) - One alignment per marker
+- [Masking](#masking) - Alignments without gappy and variable columns
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
@@ -64,6 +65,19 @@ A selected marker has no file if all genomes that have it are dropped, which can
 </details>
 
 Aligned proteins in FASTA format, one file per selected marker with at least 4 sequences.
+
+### Masking
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `masking/`
+  - `<marker>.bmge.fas`: alignment from BMGE.
+
+</details>
+
+The alignments without the columns that [BMGE removes](usage.md#masking), in FASTA format.
+The file of a marker with no column left is empty.
 
 ### MultiQC
 

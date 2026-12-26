@@ -10,6 +10,7 @@ include { SELECT_MARKERS         } from '../modules/local/select_markers/main'
 include { MARKER_PROTEINS        } from '../modules/local/marker_proteins/main'
 include { UNTAR as UNTAR_LINEAGE } from '../modules/nf-core/untar/main'
 include { ALIGN_MARKERS          } from '../subworkflows/local/align_markers/main'
+include { MASK_MARKERS           } from '../subworkflows/local/mask_markers/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -111,6 +112,11 @@ workflow GENOMEPHYLO {
     // SUBWORKFLOW: Align the proteins of each marker
     //
     ALIGN_MARKERS(MARKER_PROTEINS.out.proteins, aligner)
+
+    //
+    // SUBWORKFLOW: Remove the columns of each alignment that are too gappy or variable
+    //
+    MASK_MARKERS(ALIGN_MARKERS.out.alignments)
 
     //
     // Collate and save software versions

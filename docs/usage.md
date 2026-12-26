@@ -104,6 +104,15 @@ A marker with fewer than 4 sequences is not aligned, and is named in a warning.
 MAFFT runs with `--auto`, which picks the method from the number and length of the sequences.
 Arguments set with `ext.args` for `MAFFT_ALIGN` replace the pipeline's, so keep `--anysymbol`, without which MAFFT stops at `U` (selenocysteine), and `--threadit 0` for repeatable results.
 
+## Masking
+
+BMGE removes the columns of each alignment that have too many gaps or are too variable, with its default settings.
+It also removes columns that do not form a block of at least 5 kept columns (`-b`).
+With the default gap limit of 0.2, a single gap removes a column when a marker has only 4 sequences.
+Other settings can be given with `ext.args` for `BMGE` in a config file, for example `-g 0.5 -h 0.6`.
+BMGE writes `U` (selenocysteine) and other rare residue letters as `X`.
+A marker with no column left is named in a warning, and the pipeline stops if no marker has any column left.
+
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:

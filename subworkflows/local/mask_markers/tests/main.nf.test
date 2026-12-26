@@ -1,0 +1,61 @@
+nextflow_workflow {
+
+    name "Test MASK_MARKERS"
+    script "../main.nf"
+    workflow "MASK_MARKERS"
+
+    test("markers with no column left are dropped and named") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ 'm1.fas', '>a\\nMKWYA\\n>b\\nMKWYA\\n>c\\nMKWYA\\n>d\\nMKWYA\\n' ],
+                    [ 'm2.fas', '>a\\nMK---\\n>b\\n--WY-\\n>c\\nHI---\\n>d\\n--KL-\\n' ]
+                ).collectFile { name, text -> [ name, text ] }.map { fasta -> [ [ id: fasta.baseName ], fasta ] }
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.out.alignments.collect { meta, fasta -> meta.id } == [ 'm1' ]
+            assert new File("$outputDir/../meta/nextflow.log").text.contains('no column left after masking: m2')
+        }
+    }
+
+    test("no marker with a column left stops the run") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ 'm1.fas', '>a\\nMK---\\n>b\\n--WY-\\n>c\\nHI---\\n>d\\n--KL-\\n' ]
+                ).collectFile { name, text -> [ name, text ] }.map { fasta -> [ [ id: fasta.baseName ], fasta ] }
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\n').contains('No marker has a column left after masking')
+        }
+    }
+
+    // All tasks of an earlier step can fail, and that error is the one to report
+    test("no alignment at all is not an error of its own") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.empty()
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.out.alignments.size() == 0
+        }
+    }
+}

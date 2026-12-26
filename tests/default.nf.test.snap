@@ -2,6 +2,9 @@
     "-profile test": {
         "content": [
             {
+                "BMGE": {
+                    "bmge": 1.12
+                },
                 "BUSCO_BUSCO": {
                     "busco": "6.1.0"
                 },
@@ -98,6 +101,23 @@
                 "marker_selection/proteins/356165at50557.faa",
                 "marker_selection/proteins/455656at50557.faa",
                 "marker_selection/proteins/457489at50557.faa",
+                "masking",
+                "masking/102513at50557.bmge.fas",
+                "masking/1078166at50557.bmge.fas",
+                "masking/1125736at50557.bmge.fas",
+                "masking/11420at50557.bmge.fas",
+                "masking/1322999at50557.bmge.fas",
+                "masking/1538511at50557.bmge.fas",
+                "masking/1601945at50557.bmge.fas",
+                "masking/1604038at50557.bmge.fas",
+                "masking/1604525at50557.bmge.fas",
+                "masking/1613710at50557.bmge.fas",
+                "masking/1615904at50557.bmge.fas",
+                "masking/1616307at50557.bmge.fas",
+                "masking/34563at50557.bmge.fas",
+                "masking/356165at50557.bmge.fas",
+                "masking/455656at50557.bmge.fas",
+                "masking/457489at50557.bmge.fas",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/busco_plot_insecta_odb12.txt",
@@ -165,6 +185,22 @@
                 "356165at50557.faa:md5,f95b63f054a54ed470897bbd7b79b9ee",
                 "455656at50557.faa:md5,e36cac04dc73e3651c036a03e6ae65d4",
                 "457489at50557.faa:md5,711b347a8d3f4997076ec15a107a2e32",
+                "102513at50557.bmge.fas:md5,9af526c5fe4a32fa25db6d2367354d03",
+                "1078166at50557.bmge.fas:md5,20c3ca15d82366a269c25971fe194570",
+                "1125736at50557.bmge.fas:md5,34f984cb4128dfd1de2a47b7047b1df3",
+                "11420at50557.bmge.fas:md5,04811cf140d68f59ae0aa55239d0429b",
+                "1322999at50557.bmge.fas:md5,f7a65243f67e05ad8ebd679fbae40192",
+                "1538511at50557.bmge.fas:md5,329aadbc3bd121bc6f267df57f276f74",
+                "1601945at50557.bmge.fas:md5,8b765a7badf043263bbdda6efae5f1de",
+                "1604038at50557.bmge.fas:md5,cc9459d8f93ead861b05c2cdeccf1064",
+                "1604525at50557.bmge.fas:md5,a2633a25cbad305cc36cfdd8b994bc35",
+                "1613710at50557.bmge.fas:md5,b7ad91ae2ed423c3797ad249333ac471",
+                "1615904at50557.bmge.fas:md5,ebe0a57855c3464c41ead9c9b4be9c8e",
+                "1616307at50557.bmge.fas:md5,448e86617fe7371823cdf6ab5655c0e0",
+                "34563at50557.bmge.fas:md5,4da7ddb0f801c831182fc03f8e1e38b8",
+                "356165at50557.bmge.fas:md5,3295259b97caed07f2fb303360b7f736",
+                "455656at50557.bmge.fas:md5,d1c01539c7247bfb6d6c331a559c7cb5",
+                "457489at50557.bmge.fas:md5,d25f3f40cbaf3b7c047d940b09951502",
                 "busco_plot_insecta_odb12.txt:md5,d1dcfb505bc46daf114678a6908c90fb",
                 "multiqc_busco.txt:md5,f7f4901fd30e125a787fbfa250aa1337",
                 "multiqc_citations.txt:md5,f7a1be5b698af01c2993c9f76f3647f9",
@@ -181,7 +217,7 @@
                 "full_table.tsv:md5,526a38fe7b825a67e22aa21f1f387e61"
             ]
         ],
-        "timestamp": "2026-12-26T10:41:19.050446603",
+        "timestamp": "2026-12-26T15:10:59.915814005",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
