@@ -5,6 +5,10 @@
                 "BUSCO_BUSCO": {
                     "busco": "6.1.0"
                 },
+                "MAFFT_ALIGN": {
+                    "mafft": 7.52,
+                    "pigz": 2.8
+                },
                 "MARKER_PROTEINS": {
                     "python": "3.12.2"
                 },
@@ -19,6 +23,23 @@
                 }
             },
             [
+                "alignment",
+                "alignment/102513at50557.fas",
+                "alignment/1078166at50557.fas",
+                "alignment/1125736at50557.fas",
+                "alignment/11420at50557.fas",
+                "alignment/1322999at50557.fas",
+                "alignment/1538511at50557.fas",
+                "alignment/1601945at50557.fas",
+                "alignment/1604038at50557.fas",
+                "alignment/1604525at50557.fas",
+                "alignment/1613710at50557.fas",
+                "alignment/1615904at50557.fas",
+                "alignment/1616307at50557.fas",
+                "alignment/34563at50557.fas",
+                "alignment/356165at50557.fas",
+                "alignment/455656at50557.fas",
+                "alignment/457489at50557.fas",
                 "busco",
                 "busco/Dana-insecta_odb12-busco",
                 "busco/Dana-insecta_odb12-busco.batch_summary.txt",
@@ -108,6 +129,22 @@
                 "pipeline_info/nf_core_genomephylo_software_mqc_versions.yml"
             ],
             [
+                "102513at50557.fas:md5,3d43c6a1d08ab803a08e0b1948e64735",
+                "1078166at50557.fas:md5,4b1d08a04ee4db7e237580aebb6f84e7",
+                "1125736at50557.fas:md5,b6e27b16fdaad81a7d42734bbc515655",
+                "11420at50557.fas:md5,b141c57b52a5badd6302c5d85323b9dd",
+                "1322999at50557.fas:md5,daad7f5c5b6883314094644ee35b22e6",
+                "1538511at50557.fas:md5,141b3c5a0efb5f57987a4fe70369fa2f",
+                "1601945at50557.fas:md5,8a5704c6cdfd3a9966404e4e81cf8383",
+                "1604038at50557.fas:md5,574e47ec45b63fb9831da80bbaa4c145",
+                "1604525at50557.fas:md5,de4d978f9b3e853c5c02f71e3862f000",
+                "1613710at50557.fas:md5,37bdf43e0afdb9dfab3ca1e993eb3811",
+                "1615904at50557.fas:md5,1f7172b86158ac3da57e6c55a385f943",
+                "1616307at50557.fas:md5,bf8254cd24978b02643cf94044c39081",
+                "34563at50557.fas:md5,53ee27bc599d2067b649aa4354692e5d",
+                "356165at50557.fas:md5,c708551b0307435e2c5be10b5dcef68f",
+                "455656at50557.fas:md5,e50d117dc1c891ac003e36101b4f51f5",
+                "457489at50557.fas:md5,f5243c795289afafe3729d974da43125",
                 "genome_by_marker.tsv:md5,8768908eb27c48e474b8f06fcc2d052f",
                 "genomes.tsv:md5,533d9c9c30a413d1c7443ead1dde8f9b",
                 "marker_selection_mqc.tsv:md5,7f5dfe00949cadc3ad9948ba91876aec",
@@ -144,7 +181,7 @@
                 "full_table.tsv:md5,526a38fe7b825a67e22aa21f1f387e61"
             ]
         ],
-        "timestamp": "2026-12-26T08:32:53.002700057",
+        "timestamp": "2026-12-26T10:41:19.050446603",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

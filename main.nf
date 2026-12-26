@@ -43,6 +43,7 @@ workflow NFCORE_GENOMEPHYLO {
         params.busco_lineage_path,
         params.min_marker_occupancy,
         params.min_genome_occupancy,
+        params.aligner,
         params.multiqc_config,
         params.multiqc_logo,
         params.multiqc_methods_description,

@@ -1,0 +1,114 @@
+nextflow_workflow {
+
+    name "Test ALIGN_MARKERS"
+    script "../main.nf"
+    workflow "ALIGN_MARKERS"
+
+    // U and X are in the sequences since aligners may reject or replace them
+    test("markers with at least 4 sequences are aligned with MAFFT, the others named") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ 'm1.faa', '>a\\nMKTAYIAKQRUISFVKSHFSRQLEERLGLIEVQ\\n>b\\nMKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQ\\n>c\\nMKTAYIKQRQISFVKXHFSRQLEERLGLIEVQ\\n>d\\nMKTAYIAKQRQISFVKSHFSRQLEERLG\\n' ],
+                    [ 'm2.faa', '>a\\nMSSHEGG\\n>b\\nMSSHEGG\\n>c\\nMSSHEG\\n' ]
+                ).collectFile { name, text -> [ name, text ] }.toList()
+                input[1] = 'mafft'
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.out.alignments.size() == 1
+            def aligned = path(workflow.out.alignments[0][1])
+            assert workflow.out.alignments[0][0].id == 'm1'
+            assert aligned.fileName.toString() == 'm1.fas'
+            def records = aligned.text.split('>').drop(1).collect { record -> record.readLines() }
+            assert records.collect { lines -> lines[0] } == [ 'a', 'b', 'c', 'd' ]
+            def sequences = records.collect { lines -> lines.drop(1).join() }
+            assert sequences.collect { sequence -> sequence.length() }.unique() == [ 33 ]
+            assert sequences.collect { sequence -> sequence.replace('-', '') } == [
+                'MKTAYIAKQRUISFVKSHFSRQLEERLGLIEVQ',
+                'MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQ',
+                'MKTAYIKQRQISFVKXHFSRQLEERLGLIEVQ',
+                'MKTAYIAKQRQISFVKSHFSRQLEERLG',
+            ]
+            assert new File("$outputDir/../meta/nextflow.log").text.contains('fewer than 4 sequences: m2')
+        }
+    }
+
+    // A single marker file arrives as a path and not as a list
+    test("Clustal Omega aligns a single marker") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ 'm1.faa', '>a\\nMKTAYIAKQRUISFVKSHF\\n>b\\nMKTAYIAKQRQISFVKSHF\\n>c\\nMKTAYIKQRQISFVKXHF\\n>d\\nMKTAYIAKQRQISFVK\\n' ]
+                ).collectFile { name, text -> [ name, text ] }
+                input[1] = 'clustalo'
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.out.alignments.size() == 1
+            def aligned = path(workflow.out.alignments[0][1])
+            assert aligned.fileName.toString() == 'm1.aln'
+            def sequences = aligned.text.split('>').drop(1).collect { record -> record.readLines().drop(1).join() }
+            assert sequences.collect { sequence -> sequence.length() }.unique() == [ 19 ]
+            assert sequences.collect { sequence -> sequence.replace('-', '') } == [
+                'MKTAYIAKQRUISFVKSHF',
+                'MKTAYIAKQRQISFVKSHF',
+                'MKTAYIKQRQISFVKXHF',
+                'MKTAYIAKQRQISFVK',
+            ]
+        }
+    }
+
+    test("no marker with 4 sequences stops the run") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ 'm1.faa', '>a\\nMKTAY\\n>b\\nMKTAY\\n>c\\nMKTAY\\n' ],
+                    [ 'm2.faa', '>a\\nMSSHE\\n' ]
+                ).collectFile { name, text -> [ name, text ] }.toList()
+                input[1] = 'mafft'
+                """
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\n').contains('No marker has sequences from 4 or more genomes')
+        }
+    }
+
+    // MAFFT exits 1, not 137, when it runs out of memory
+    test("MAFFT that exits 1 is tried again") {
+
+        config "./retry.config"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ 'm1.faa', '>a\\nMKTAY\\n>b\\nMKTAY\\n>c\\nMKTAY\\n>d\\nMKTAY\\n' ]
+                ).collectFile { name, text -> [ name, text ] }
+                input[1] = 'mafft'
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert workflow.out.alignments.size() == 1
+            assert workflow.trace.failed().size() == 1
+        }
+    }
+}

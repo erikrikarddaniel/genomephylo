@@ -33,6 +33,6 @@ process MARKER_PROTEINS {
     stub:
     """
     mkdir proteins
-    touch proteins/stub.faa
+    printf '>a\\n>b\\n>c\\n>d\\n' > proteins/stub.faa
     """
 }

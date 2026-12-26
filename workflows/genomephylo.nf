@@ -9,6 +9,7 @@ include { BUSCO_DOWNLOAD         } from '../modules/nf-core/busco/download/main'
 include { SELECT_MARKERS         } from '../modules/local/select_markers/main'
 include { MARKER_PROTEINS        } from '../modules/local/marker_proteins/main'
 include { UNTAR as UNTAR_LINEAGE } from '../modules/nf-core/untar/main'
+include { ALIGN_MARKERS          } from '../subworkflows/local/align_markers/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -28,6 +29,7 @@ workflow GENOMEPHYLO {
     busco_lineage_path
     min_marker_occupancy
     min_genome_occupancy
+    aligner
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -61,7 +63,16 @@ workflow GENOMEPHYLO {
         ch_lineage_dir = BUSCO_DOWNLOAD.out.download_dir
     }
 
-    BUSCO_BUSCO(ch_genomes, 'genome', lineage, ch_lineage_dir, [], true)
+    // Checked before BUSCO, which can run for days
+    def ch_enough_genomes = ch_genomes
+        .toList()
+        .flatMap { genomes ->
+            if (genomes.size() < 4) {
+                error("At least 4 genomes are needed for a tree, --input has ${genomes.size()}")
+            }
+            genomes
+        }
+    BUSCO_BUSCO(ch_enough_genomes, 'genome', lineage, ch_lineage_dir, [], true)
     ch_multiqc_files = ch_multiqc_files.mix(BUSCO_BUSCO.out.short_summaries_txt.map { _meta, txt -> txt })
 
     //
@@ -95,6 +106,11 @@ workflow GENOMEPHYLO {
         SELECT_MARKERS.out.genome_by_marker,
         ch_sequences
     )
+
+    //
+    // SUBWORKFLOW: Align the proteins of each marker
+    //
+    ALIGN_MARKERS(MARKER_PROTEINS.out.proteins, aligner)
 
     //
     // Collate and save software versions

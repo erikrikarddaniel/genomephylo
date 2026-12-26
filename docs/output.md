@@ -14,6 +14,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 - [BUSCO](#busco) - Gene models and marker search per genome
 - [Marker selection](#marker-selection) - Markers and genomes for the trees
+- [Alignment](#alignment) - One alignment per marker
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
@@ -50,6 +51,19 @@ Only complete, single-copy BUSCOs are counted, see [marker selection](usage.md#m
 The proteins are unaligned, in upper case, and without the final stop.
 A stop within a protein is written as `X`.
 A selected marker has no file if all genomes that have it are dropped, which cannot happen with the default thresholds.
+
+### Alignment
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `alignment/`
+  - `<marker>.fas`: alignment from MAFFT.
+  - `<marker>.aln`: alignment from Clustal Omega.
+
+</details>
+
+Aligned proteins in FASTA format, one file per selected marker with at least 4 sequences.
 
 ### MultiQC
 

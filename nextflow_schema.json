@@ -88,6 +88,20 @@
                 }
             }
         },
+        "alignment_options": {
+            "title": "Alignment options",
+            "type": "object",
+            "fa_icon": "fas fa-align-left",
+            "description": "Alignment of the proteins of each selected marker.",
+            "properties": {
+                "aligner": {
+                    "type": "string",
+                    "default": "mafft",
+                    "enum": ["mafft", "clustalo"],
+                    "description": "Program that aligns each marker: MAFFT or Clustal Omega."
+                }
+            }
+        },
         "institutional_config_options": {
             "title": "Institutional config options",
             "type": "object",
@@ -248,6 +262,9 @@
         },
         {
             "$ref": "#/$defs/marker_selection_options"
+        },
+        {
+            "$ref": "#/$defs/alignment_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"

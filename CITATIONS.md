@@ -14,6 +14,14 @@
 
 > Manni M, Berkeley MR, Seppey M, Simão FA, Zdobnov EM. BUSCO update: novel and streamlined workflows along with broader and deeper phylogenetic coverage for scoring of eukaryotic, prokaryotic, and viral genomes. Mol Biol Evol. 2021;38(10):4647-4654. doi: 10.1093/molbev/msab199.
 
+- [Clustal Omega](https://doi.org/10.1038/msb.2011.75)
+
+> Sievers F, Wilm A, Dineen D, Gibson TJ, Karplus K, Li W, Lopez R, McWilliam H, Remmert M, Söding J, Thompson JD, Higgins DG. Fast, scalable generation of high-quality protein multiple sequence alignments using Clustal Omega. Mol Syst Biol. 2011;7(1). doi: 10.1038/msb.2011.75.
+
+- [MAFFT](https://doi.org/10.1093/molbev/mst010)
+
+> Katoh K, Standley DM. MAFFT multiple sequence alignment software version 7: improvements in performance and usability. Mol Biol Evol. 2013;30(4):772-780. doi: 10.1093/molbev/mst010.
+
 - [MetaEuk](https://doi.org/10.1186/s40168-020-00808-x)
 
 > Levy Karin E, Mirdita M, Söding J. MetaEuk-sensitive, high-throughput gene discovery, and annotation for large-scale eukaryotic metagenomics. Microbiome. 2020;8(1). doi: 10.1186/s40168-020-00808-x.

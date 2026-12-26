@@ -64,6 +64,14 @@ nextflow_pipeline {
             }
             assert proteins.size() == 16
             assert records == [ Dana: 16, Dgre_poor: 12, Dmel: 16, Dpse: 16, Dsim_poor: 9, Dvir: 16, Dyak: 16 ]
+            def fasta = { File f -> f.text.split('>').drop(1).collect { record -> def lines = record.readLines(); [ lines[0], lines.drop(1).join() ] } }
+            def alignments = new File("$outputDir/alignment").listFiles()
+            assert alignments*.name.sort() == proteins*.name.collect { name -> name.replace('.faa', '.fas') }.sort()
+            alignments.each { f ->
+                def aligned = fasta(f)
+                assert aligned.collect { record -> record[1].length() }.unique().size() == 1
+                assert aligned.collect { record -> [ record[0], record[1].replace('-', '') ] } == fasta(new File("$outputDir/marker_selection/proteins/${f.name - '.fas'}.faa"))
+            }
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
@@ -87,7 +95,7 @@ nextflow_pipeline {
             params {
                 def genomes = new File("$outputDir/genomes")
                 genomes.mkdirs()
-                new File(genomes, 'a.fa').text = '>s\nACGT\n'
+                [ 'a', 'b', 'c', 'd' ].each { name -> new File(genomes, "${name}.fa").text = '>s\nACGT\n' }
                 input  = genomes.absolutePath
                 outdir = "$outputDir/results"
             }
@@ -106,8 +114,9 @@ nextflow_pipeline {
             params {
                 def work = new File("$outputDir")
                 work.mkdirs()
-                new File(work, 'a.fa').text = '>s\nACGT\n'
-                assert [ 'tar', '-czf', "$outputDir/genomes.tar.gz", '-C', "$outputDir", 'a.fa' ].execute().waitFor() == 0
+                def files = [ 'a.fa', 'b.fa', 'c.fa', 'd.fa' ]
+                files.each { name -> new File(work, name).text = '>s\nACGT\n' }
+                assert ([ 'tar', '-czf', "$outputDir/genomes.tar.gz", '-C', "$outputDir" ] + files).execute().waitFor() == 0
                 input  = "$outputDir/genomes.tar.gz"
                 outdir = "$outputDir/results"
             }
@@ -124,6 +133,7 @@ nextflow_pipeline {
         when {
             params {
                 busco_predictor = 'miniprot'
+                aligner         = 'clustalo'
                 outdir          = "$outputDir"
             }
         }
@@ -154,6 +164,14 @@ nextflow_pipeline {
             def sequences = new File("$outputDir/marker_selection/proteins").listFiles()
                 .collectMany { f -> f.readLines().findAll { line -> !line.startsWith('>') } }
             assert sequences && sequences.every { sequence -> sequence ==~ /[A-Z]+/ }
+            def fasta = { File f -> f.text.split('>').drop(1).collect { record -> def lines = record.readLines(); [ lines[0], lines.drop(1).join() ] } }
+            def alignments = new File("$outputDir/alignment").listFiles()
+            assert alignments*.name.findAll { name -> name.endsWith('.aln') }.size() == 17
+            alignments.each { f ->
+                def aligned = fasta(f)
+                assert aligned.collect { record -> record[1].length() }.unique().size() == 1
+                assert aligned.collect { record -> [ record[0], record[1].replace('-', '') ] } == fasta(new File("$outputDir/marker_selection/proteins/${f.name - '.aln'}.faa"))
+            }
         }
     }
 
@@ -201,7 +219,7 @@ nextflow_pipeline {
             params {
                 def genomes = new File("$outputDir/genomes")
                 genomes.mkdirs()
-                new File(genomes, 'broken.fa').text = '>s\nACGTACGTAC\n>s\nACGTACGTAC\n'
+                [ 'a', 'b', 'c', 'd' ].each { name -> new File(genomes, "broken_${name}.fa").text = '>s\nACGTACGTAC\n>s\nACGTACGTAC\n' }
                 input  = genomes.absolutePath
                 outdir = "$outputDir/results"
             }
@@ -213,13 +231,13 @@ nextflow_pipeline {
         }
     }
 
-    test("-profile test with two genomes of the same file name") {
+    test("-profile test with genomes of the same file name") {
 
         when {
             params {
                 def base = 'https://raw.githubusercontent.com/erikrikarddaniel/test-datasets/genomephylo/testdata'
                 def sheet = 'genome,fasta\n'
-                [ mel: 'Dmel', sim: 'Dsim_poor' ].each { name, source ->
+                [ mel: 'Dmel', yak: 'Dyak', ana: 'Dana', gre: 'Dgre_poor', sim: 'Dsim_poor' ].each { name, source ->
                     def dir = new File("$outputDir/genomes/$name")
                     dir.mkdirs()
                     def fasta = new File(dir, 'assembly.fna.gz')
@@ -229,7 +247,7 @@ nextflow_pipeline {
                 new File("$outputDir/genomes/samplesheet.csv").text = sheet
                 input  = "$outputDir/genomes/samplesheet.csv"
                 outdir = "$outputDir/results"
-                // Keeps the markers that only mel has, so that sim falls short
+                // Keeps the markers that only the 3 good genomes have, so that sim falls short
                 min_marker_occupancy = 0.5
             }
         }
@@ -238,14 +256,19 @@ nextflow_pipeline {
             assert workflow.success
             def rows = new File("$outputDir/results/multiqc/multiqc_data/multiqc_busco.txt").readLines()*.split('\t')
             def complete = rows[0].findIndexOf { column -> column == 'complete' }
-            assert rows.drop(1).collectEntries { row -> [ row[0], row[complete] as double ] } == [ mel: 20, sim: 10 ]
+            assert rows.drop(1).collectEntries { row -> [ row[0], row[complete] as double ] } == [ mel: 20, yak: 20, ana: 20, gre: 13, sim: 10 ]
             def selection = new File("$outputDir/results/marker_selection/genomes.tsv").readLines().drop(1)*.split('\t')
-            assert selection.collect { row -> [ row[0], row[1] as int, row[3] ] } == [ [ 'mel', 20, 'yes' ], [ 'sim', 9, 'no' ] ]
+            assert selection.collect { row -> [ row[0], row[1] as int, row[3] ] } == [
+                [ 'ana', 20, 'yes' ], [ 'gre', 13, 'yes' ], [ 'mel', 20, 'yes' ], [ 'sim', 9, 'no' ], [ 'yak', 20, 'yes' ]
+            ]
             // nf-test does not capture warnings in stdout
             assert new File("$outputDir/../meta/nextflow.log").text.contains('Genome dropped by --min_genome_occupancy: sim')
             def headers = new File("$outputDir/results/marker_selection/proteins").listFiles()
                 .collect { f -> f.readLines().findAll { line -> line.startsWith('>') } }
-            assert headers == [ [ '>mel' ] ] * 20
+            assert headers.size() == 20
+            assert headers.flatten().countBy { header -> header } == [ '>ana': 20, '>gre': 13, '>mel': 20, '>yak': 20 ]
+            // Only the markers that gre has are left with 4 sequences
+            assert new File("$outputDir/results/alignment").listFiles().size() == 13
         }
     }
 
@@ -255,7 +278,10 @@ nextflow_pipeline {
             params {
                 def genomes = new File("$outputDir/genomes")
                 genomes.mkdirs()
-                new File(genomes, 's.i_m-1+x@y#z.FA.GZ').bytes = new URL('https://raw.githubusercontent.com/erikrikarddaniel/test-datasets/genomephylo/testdata/Dsim_poor.fna.gz').bytes
+                def base = 'https://raw.githubusercontent.com/erikrikarddaniel/test-datasets/genomephylo/testdata'
+                [ 's.i_m-1+x@y#z.FA.GZ': 'Dmel', 'yak.fna.gz': 'Dyak', 'ana.fna.gz': 'Dana', 'pse.fna.gz': 'Dpse' ].each { name, source ->
+                    new File(genomes, name).bytes = new URL("$base/${source}.fna.gz").bytes
+                }
                 input  = genomes.absolutePath
                 outdir = "$outputDir/results"
             }
@@ -265,7 +291,31 @@ nextflow_pipeline {
             assert workflow.success
             def rows = new File("$outputDir/results/multiqc/multiqc_data/multiqc_busco.txt").readLines()*.split('\\t')
             def complete = rows[0].findIndexOf { column -> column == 'complete' }
-            assert rows.drop(1).collectEntries { row -> [ row[0], row[complete] as double ] } == [ 's.i_m-1+x@y#z': 10 ]
+            assert rows.drop(1).collectEntries { row -> [ row[0], row[complete] as double ] } == [ 's.i_m-1+x@y#z': 20, ana: 20, pse: 20, yak: 20 ]
+            def alignments = new File("$outputDir/results/alignment").listFiles()
+            assert alignments.size() == 20
+            assert alignments.every { f -> f.readLines().contains('>s.i_m-1+x@y#z') }
+        }
+    }
+
+    test("-profile test with fewer than 4 genomes") {
+
+        options "-stub"
+
+        when {
+            params {
+                def genomes = new File("$outputDir/genomes")
+                genomes.mkdirs()
+                [ 'a', 'b', 'c' ].each { name -> new File(genomes, "${name}.fa").text = '>s\nACGT\n' }
+                input  = genomes.absolutePath
+                outdir = "$outputDir/results"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('At least 4 genomes are needed')
+            assert !workflow.trace.tasks().any { task -> task.name.contains('BUSCO_BUSCO') }
         }
     }
 
@@ -283,6 +333,23 @@ nextflow_pipeline {
         then {
             assert workflow.failed
             assert (workflow.stdout + workflow.stderr).join('\n').contains('busco_predictor')
+        }
+    }
+
+    test("-profile test with an unknown aligner") {
+
+        options "-stub"
+
+        when {
+            params {
+                aligner = 'muscle'
+                outdir  = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('aligner')
         }
     }
 

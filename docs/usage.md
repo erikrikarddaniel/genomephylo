@@ -10,6 +10,9 @@
 
 ## Genome input
 
+A tree needs at least 4 genomes, and the pipeline stops at once if given fewer.
+It also stops if no marker is left with sequences from 4 or more genomes.
+
 `--input` takes the genomes in one of three forms:
 
 - a samplesheet with one row per genome,
@@ -88,6 +91,18 @@ A duplicated or fragmented BUSCO counts as missing in that genome.
 Markers are selected first, over all genomes, including those dropped afterwards.
 A dropped genome is listed in a warning and in the report.
 The pipeline stops if no marker or no genome passes.
+
+## Alignment
+
+The proteins of each selected marker are aligned separately.
+
+| Parameter   | Default | Description                            |
+| ----------- | ------- | -------------------------------------- |
+| `--aligner` | `mafft` | `mafft` or `clustalo` (Clustal Omega). |
+
+A marker with fewer than 4 sequences is not aligned, and is named in a warning.
+MAFFT runs with `--auto`, which picks the method from the number and length of the sequences.
+Arguments set with `ext.args` for `MAFFT_ALIGN` replace the pipeline's, so keep `--anysymbol`, without which MAFFT stops at `U` (selenocysteine), and `--threadit 0` for repeatable results.
 
 ## Running the pipeline
 
