@@ -51,6 +51,19 @@ nextflow_pipeline {
             def report = new File("$outputDir/multiqc/multiqc_report.html").text
             assert report.contains('16 of 20 markers selected')
             assert report.contains('<span class="val">0.562</span>')
+            def records = [:].withDefault { 0 }
+            def proteins = new File("$outputDir/marker_selection/proteins").listFiles()
+            proteins.each { f ->
+                def marker = f.name - '.faa'
+                f.readLines().collate(2).each { header, sequence ->
+                    def genome = header.substring(1)
+                    def busco = new File("$outputDir/busco/$genome-insecta_odb12-busco/${genome}.fna/run_insecta_odb12/busco_sequences/single_copy_busco_sequences/${marker}.faa")
+                    assert sequence == busco.readLines().drop(1).join().toUpperCase()
+                    records[genome] += 1
+                }
+            }
+            assert proteins.size() == 16
+            assert records == [ Dana: 16, Dgre_poor: 12, Dmel: 16, Dpse: 16, Dsim_poor: 9, Dvir: 16, Dyak: 16 ]
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
@@ -137,6 +150,10 @@ nextflow_pipeline {
                 Dvir: [ predictor: 'miniprot', complete: 20, fragmented: 0, missing: 0 ],
                 Dyak: [ predictor: 'miniprot', complete: 20, fragmented: 0, missing: 0 ],
             ]
+            // Miniprot ends its proteins with a stop, which tree programs reject
+            def sequences = new File("$outputDir/marker_selection/proteins").listFiles()
+                .collectMany { f -> f.readLines().findAll { line -> !line.startsWith('>') } }
+            assert sequences && sequences.every { sequence -> sequence ==~ /[A-Z]+/ }
         }
     }
 
@@ -226,6 +243,9 @@ nextflow_pipeline {
             assert selection.collect { row -> [ row[0], row[1] as int, row[3] ] } == [ [ 'mel', 20, 'yes' ], [ 'sim', 9, 'no' ] ]
             // nf-test does not capture warnings in stdout
             assert new File("$outputDir/../meta/nextflow.log").text.contains('Genome dropped by --min_genome_occupancy: sim')
+            def headers = new File("$outputDir/results/marker_selection/proteins").listFiles()
+                .collect { f -> f.readLines().findAll { line -> line.startsWith('>') } }
+            assert headers == [ [ '>mel' ] ] * 20
         }
     }
 

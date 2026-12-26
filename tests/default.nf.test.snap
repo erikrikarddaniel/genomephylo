@@ -5,6 +5,9 @@
                 "BUSCO_BUSCO": {
                     "busco": "6.1.0"
                 },
+                "MARKER_PROTEINS": {
+                    "python": "3.12.2"
+                },
                 "SELECT_MARKERS": {
                     "python": "3.12.2"
                 },
@@ -57,6 +60,23 @@
                 "marker_selection/genomes.tsv",
                 "marker_selection/marker_selection_mqc.tsv",
                 "marker_selection/markers.tsv",
+                "marker_selection/proteins",
+                "marker_selection/proteins/102513at50557.faa",
+                "marker_selection/proteins/1078166at50557.faa",
+                "marker_selection/proteins/1125736at50557.faa",
+                "marker_selection/proteins/11420at50557.faa",
+                "marker_selection/proteins/1322999at50557.faa",
+                "marker_selection/proteins/1538511at50557.faa",
+                "marker_selection/proteins/1601945at50557.faa",
+                "marker_selection/proteins/1604038at50557.faa",
+                "marker_selection/proteins/1604525at50557.faa",
+                "marker_selection/proteins/1613710at50557.faa",
+                "marker_selection/proteins/1615904at50557.faa",
+                "marker_selection/proteins/1616307at50557.faa",
+                "marker_selection/proteins/34563at50557.faa",
+                "marker_selection/proteins/356165at50557.faa",
+                "marker_selection/proteins/455656at50557.faa",
+                "marker_selection/proteins/457489at50557.faa",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/busco_plot_insecta_odb12.txt",
@@ -92,6 +112,22 @@
                 "genomes.tsv:md5,533d9c9c30a413d1c7443ead1dde8f9b",
                 "marker_selection_mqc.tsv:md5,7f5dfe00949cadc3ad9948ba91876aec",
                 "markers.tsv:md5,9e61733d5ef662293d772fd8dfe07b83",
+                "102513at50557.faa:md5,0ca9b9faad613134515fc64300e3aab5",
+                "1078166at50557.faa:md5,dd490015618e91d846ce038b9f63a694",
+                "1125736at50557.faa:md5,4d3d53959ae68ea39b3d0bed2e2d63fb",
+                "11420at50557.faa:md5,98a85426ccc92a0604fef6adc099bf15",
+                "1322999at50557.faa:md5,13518cd91b80d0eedd1c89f9a4dfd7ce",
+                "1538511at50557.faa:md5,1eec86394db4afa93311f91abf26bad4",
+                "1601945at50557.faa:md5,b73da1d252d0e2cd475371859ffd6d69",
+                "1604038at50557.faa:md5,9ac3bcb61dde4572fa9bee02e58dc46e",
+                "1604525at50557.faa:md5,6068f69b3cba6e1f970565513fdce17d",
+                "1613710at50557.faa:md5,9809b693133ba7d019e230595380c55e",
+                "1615904at50557.faa:md5,926009cc6b1c46332c14710127ce10f9",
+                "1616307at50557.faa:md5,bcd744d188276ad8e60195033beaed26",
+                "34563at50557.faa:md5,08dbe38ef64529d0776a7c8578acc30f",
+                "356165at50557.faa:md5,f95b63f054a54ed470897bbd7b79b9ee",
+                "455656at50557.faa:md5,e36cac04dc73e3651c036a03e6ae65d4",
+                "457489at50557.faa:md5,711b347a8d3f4997076ec15a107a2e32",
                 "busco_plot_insecta_odb12.txt:md5,d1dcfb505bc46daf114678a6908c90fb",
                 "multiqc_busco.txt:md5,f7f4901fd30e125a787fbfa250aa1337",
                 "multiqc_citations.txt:md5,f7a1be5b698af01c2993c9f76f3647f9",
@@ -108,7 +144,7 @@
                 "full_table.tsv:md5,526a38fe7b825a67e22aa21f1f387e61"
             ]
         ],
-        "timestamp": "2026-12-25T19:38:23.482350361",
+        "timestamp": "2026-12-26T08:32:53.002700057",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"

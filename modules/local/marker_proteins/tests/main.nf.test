@@ -1,0 +1,76 @@
+nextflow_process {
+
+    name "Test MARKER_PROTEINS"
+    script "../main.nf"
+    process "MARKER_PROTEINS"
+
+    // g3 is dropped and is the only genome with m4; m3 is not selected
+    test("one file per selected marker with the kept genomes that have it") {
+
+        when {
+            process {
+                """
+                def table = { name, text ->
+                    def f = file("\${workDir}/" + name)
+                    f.text = text
+                    f
+                }
+                def sequences = { genome, markers ->
+                    def dir = file("\${workDir}/" + genome + '/busco_sequences')
+                    def single = dir.resolve('single_copy_busco_sequences')
+                    single.mkdirs()
+                    markers.each { marker, sequence -> single.resolve(marker + '.faa').text = '>' + marker + '|contig:1-9|+\\n' + sequence + '\\n' }
+                    dir
+                }
+                input[0] = table.call('genomes.tsv', 'genome\\tmarkers\\toccupancy\\tkept\\ng1\\t2\\t0.666\\tyes\\ng2\\t1\\t0.333\\tyes\\ng3\\t2\\t0.666\\tno\\ng4\\t0\\t0.000\\tno\\n')
+                input[1] = table.call('markers.tsv', 'marker\\tgenomes\\toccupancy\\tkept\\nm1\\t3\\t0.750\\tyes\\nm2\\t1\\t0.250\\tyes\\nm3\\t1\\t0.250\\tno\\nm4\\t1\\t0.250\\tyes\\n')
+                input[2] = table.call('genome_by_marker.tsv', 'genome\\tm1\\tm2\\tm3\\tm4\\ng1\\tComplete\\tComplete\\tComplete\\tMissing\\ng2\\tComplete\\tDuplicated\\tMissing\\tMissing\\ng3\\tComplete\\tMissing\\tMissing\\tComplete\\ng4\\tMissing\\tMissing\\tMissing\\tMissing\\n')
+                // Not in name order: each directory belongs to the genome at the same position
+                input[3] = [
+                    [ 'g2', 'g3', 'g1' ],
+                    [
+                        sequences.call('g2', [ m1: 'MSS' ]),
+                        sequences.call('g3', [ m1: 'MGG', m4: 'MWW' ]),
+                        sequences.call('g1', [ m1: 'MKta\\nAV*K*', m2: 'mq', m3: 'MHH' ])
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def files = [ process.out.proteins[0] ].flatten().collectEntries { f -> [ path(f).fileName.toString(), path(f).readLines() ] }
+            assert files == [
+                'm1.faa': [ '>g1', 'MKTAAVXK', '>g2', 'MSS' ],
+                'm2.faa': [ '>g1', 'MQ' ],
+            ]
+        }
+    }
+
+    test("a complete marker without a sequence is an error") {
+
+        when {
+            process {
+                """
+                def table = { name, text ->
+                    def f = file("\${workDir}/" + name)
+                    f.text = text
+                    f
+                }
+                def dir = file("\${workDir}/g1/busco_sequences")
+                dir.resolve('single_copy_busco_sequences').mkdirs()
+                input[0] = table.call('genomes.tsv', 'genome\\tmarkers\\toccupancy\\tkept\\ng1\\t1\\t1.000\\tyes\\n')
+                input[1] = table.call('markers.tsv', 'marker\\tgenomes\\toccupancy\\tkept\\nm1\\t1\\t1.000\\tyes\\n')
+                input[2] = table.call('genome_by_marker.tsv', 'genome\\tm1\\ng1\\tComplete\\n')
+                input[3] = [ [ 'g1' ], [ dir ] ]
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert process.errorReport.contains('m1.faa')
+        }
+    }
+}

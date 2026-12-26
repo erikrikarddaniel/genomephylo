@@ -7,6 +7,7 @@ include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { BUSCO_BUSCO            } from '../modules/nf-core/busco/busco/main'
 include { BUSCO_DOWNLOAD         } from '../modules/nf-core/busco/download/main'
 include { SELECT_MARKERS         } from '../modules/local/select_markers/main'
+include { MARKER_PROTEINS        } from '../modules/local/marker_proteins/main'
 include { UNTAR as UNTAR_LINEAGE } from '../modules/nf-core/untar/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -81,6 +82,19 @@ workflow GENOMEPHYLO {
         .splitCsv(sep: '\t', header: true)
         .filter { row -> row.kept == 'no' }
         .subscribe { row -> log.warn("Genome dropped by --min_genome_occupancy: ${row.genome}") }
+
+    //
+    // MODULE: Proteins of each selected marker, for the alignments
+    //
+    def ch_sequences = BUSCO_BUSCO.out.seq_dir
+        .toSortedList { a, b -> a[0].id <=> b[0].id }
+        .map { pairs -> [ pairs.collect { meta, _dir -> meta.id }, pairs.collect { _meta, dir -> dir } ] }
+    MARKER_PROTEINS(
+        SELECT_MARKERS.out.genomes,
+        SELECT_MARKERS.out.markers,
+        SELECT_MARKERS.out.genome_by_marker,
+        ch_sequences
+    )
 
     //
     // Collate and save software versions
