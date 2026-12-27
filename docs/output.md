@@ -17,6 +17,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [Alignment](#alignment) - One alignment per marker
 - [Masking](#masking) - Alignments without gappy and variable columns
 - [Supermatrix](#supermatrix) - All markers in one alignment
+- [Tree](#tree) - Maximum likelihood tree of the supermatrix
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
@@ -94,6 +95,22 @@ The file of a marker with no column left is empty.
 </details>
 
 A selected marker with 0 columns in the report had fewer than 4 sequences, or no column left after [masking](usage.md#masking).
+
+### Tree
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `tree/`
+  - `genomephylo.raxml.bestTree`: the maximum likelihood tree in Newick format, unrooted and without branch support values.
+  - `genomephylo.raxml.bestModel`: the estimated model parameters of each partition.
+  - `genomephylo.raxml.mlTrees`: the tree of each search, from different starting trees.
+  - `genomephylo.raxml.startTree`: the starting trees.
+  - `genomephylo.raxml.log`: RAxML-NG log.
+
+</details>
+
+The first pair of parentheses of the Newick file is not a root: root the tree on an outgroup before reading relationships from it.
 
 ### MultiQC
 

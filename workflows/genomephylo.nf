@@ -9,6 +9,8 @@ include { BUSCO_DOWNLOAD         } from '../modules/nf-core/busco/download/main'
 include { SELECT_MARKERS         } from '../modules/local/select_markers/main'
 include { MARKER_PROTEINS        } from '../modules/local/marker_proteins/main'
 include { CONCATENATE_MARKERS    } from '../modules/local/concatenate_markers/main'
+include { RAXMLNG_CHECKMODEL     } from '../modules/local/raxmlng_checkmodel/main'
+include { RAXMLNG_SEARCH         } from '../modules/nf-core/raxmlng/search/main'
 include { UNTAR as UNTAR_LINEAGE } from '../modules/nf-core/untar/main'
 include { ALIGN_MARKERS          } from '../subworkflows/local/align_markers/main'
 include { MASK_MARKERS           } from '../subworkflows/local/mask_markers/main'
@@ -33,6 +35,7 @@ workflow GENOMEPHYLO {
     min_genome_occupancy
     aligner
     substitution_model
+    unpartitioned
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -75,7 +78,11 @@ workflow GENOMEPHYLO {
             }
             genomes
         }
-    BUSCO_BUSCO(ch_enough_genomes, 'genome', lineage, ch_lineage_dir, [], true)
+    RAXMLNG_CHECKMODEL(substitution_model)
+    def ch_busco_genomes = ch_enough_genomes
+        .combine(RAXMLNG_CHECKMODEL.out.model)
+        .map { meta, fasta, _model -> [ meta, fasta ] }
+    BUSCO_BUSCO(ch_busco_genomes, 'genome', lineage, ch_lineage_dir, [], true)
     ch_multiqc_files = ch_multiqc_files.mix(BUSCO_BUSCO.out.short_summaries_txt.map { _meta, txt -> txt })
 
     //
@@ -135,6 +142,18 @@ workflow GENOMEPHYLO {
     CONCATENATE_MARKERS.out.empty_genomes
         .splitText()
         .subscribe { genome -> log.warn("Genome left out of the supermatrix, without any residue: ${genome.trim()}") }
+
+    //
+    // MODULE: Maximum likelihood tree of the supermatrix
+    //
+    RAXMLNG_SEARCH(
+        CONCATENATE_MARKERS.out.supermatrix.map { fasta -> [ [ id: 'genomephylo' ], fasta, substitution_model ] },
+        [],
+        [],
+        // The command line gives the string 'false', which is true
+        unpartitioned.toString().toBoolean() ? [] : CONCATENATE_MARKERS.out.partitions,
+        []
+    )
 
     //
     // Collate and save software versions

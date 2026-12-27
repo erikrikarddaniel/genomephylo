@@ -37,7 +37,8 @@
 3. Alignment of each marker ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/) or [`Clustal Omega`](http://www.clustal.org/omega/))
 4. Masking of each alignment ([`BMGE`](https://doi.org/10.1186/1471-2148-10-210))
 5. Concatenation of the alignments into a supermatrix, with one partition per marker
-6. Report ([`MultiQC`](http://multiqc.info/))
+6. Maximum likelihood tree of the supermatrix, without branch support values ([`RAxML-NG`](https://github.com/amkozlov/raxml-ng))
+7. Report ([`MultiQC`](http://multiqc.info/))
 
 ## Usage
 

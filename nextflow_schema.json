@@ -114,6 +114,10 @@
                     "pattern": "^[^,\\s]+$",
                     "description": "Substitution model of every partition, in RAxML-NG notation.",
                     "errorMessage": "A substitution model cannot contain spaces or commas."
+                },
+                "unpartitioned": {
+                    "type": "boolean",
+                    "description": "Estimate the tree with one model for the whole supermatrix instead of one per marker."
                 }
             }
         },

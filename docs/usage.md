@@ -124,6 +124,19 @@ The masked alignments are joined in the order of the marker names, with gaps whe
 A genome without any residue in the supermatrix is left out with a warning, since tree programs cannot use it.
 The pipeline stops if fewer than 4 genomes are left.
 
+## Tree
+
+RAxML-NG searches for the maximum likelihood tree of the supermatrix.
+Each marker is a partition with its own estimate of the model parameters.
+
+| Parameter         | Default | Description                                                |
+| ----------------- | ------- | ---------------------------------------------------------- |
+| `--unpartitioned` | `false` | One model for the whole supermatrix, instead of per marker |
+
+RAxML-NG checks `--substitution_model` when the run starts, so a model it rejects for proteins stops the run before BUSCO.
+The tree has no branch support values.
+Large datasets can need more memory or time than the defaults of `RAXMLNG_SEARCH`, which can be raised in a config file.
+
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:

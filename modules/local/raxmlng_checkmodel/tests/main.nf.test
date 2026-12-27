@@ -1,0 +1,38 @@
+nextflow_process {
+
+    name "Test Process RAXMLNG_CHECKMODEL"
+    script "../main.nf"
+    process "RAXMLNG_CHECKMODEL"
+
+    test("A protein model") {
+
+        when {
+            process {
+                """
+                input[0] = 'WAG+I+G4+F'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert process.out.model == [ 'WAG+I+G4+F' ]
+        }
+    }
+
+    test("A DNA model") {
+
+        when {
+            process {
+                """
+                input[0] = 'GTR+G4'
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+            assert process.errorReport.contains('RAxML-NG rejects --substitution_model GTR+G4')
+        }
+    }
+}
