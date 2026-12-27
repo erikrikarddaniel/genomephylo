@@ -38,7 +38,7 @@ nextflow_workflow {
 
         then {
             assert workflow.failed
-            assert workflow.stdout.join('\n').contains('No marker has a column left after masking')
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('No marker has a column left after masking')
         }
     }
 

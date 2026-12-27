@@ -67,7 +67,7 @@ nextflow_process {
 
         then {
             assert process.failed
-            assert process.stdout.join('\n').contains('problem with the alignment inside the file')
+            assert (process.stdout + process.stderr).join('\n').contains('problem with the alignment inside the file')
         }
     }
 

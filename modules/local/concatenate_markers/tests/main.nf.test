@@ -81,7 +81,7 @@ nextflow_process {
 
         then {
             assert process.failed
-            assert process.stdout.join('\n').contains('Only 3 genomes have any residue')
+            assert (process.stdout + process.stderr).join('\n').contains('Only 3 genomes have any residue')
         }
     }
 
@@ -103,7 +103,7 @@ nextflow_process {
 
         then {
             assert process.failed
-            assert process.stdout.join('\n').contains('unequal length')
+            assert (process.stdout + process.stderr).join('\n').contains('unequal length')
         }
     }
 }

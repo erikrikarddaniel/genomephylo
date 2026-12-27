@@ -72,7 +72,7 @@ nextflow_workflow {
 
         then {
             assert workflow.failed
-            assert workflow.stdout.join('\n').contains('Genome names must be unique: Dyak')
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('Genome names must be unique: Dyak')
         }
     }
 
@@ -142,7 +142,7 @@ nextflow_workflow {
 
         then {
             assert workflow.failed
-            assert workflow.stdout.join('\n').contains('Genome names must be unique: x')
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('Genome names must be unique: x')
         }
     }
 
@@ -173,7 +173,7 @@ nextflow_workflow {
 
         then {
             assert workflow.failed
-            assert workflow.stdout.join('\n').contains('No FASTA files found')
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('No FASTA files found')
         }
     }
 
@@ -204,7 +204,7 @@ nextflow_workflow {
 
         then {
             assert workflow.failed
-            def message = workflow.stdout.join('\n').readLines().find { line -> line.contains('Genome names cannot contain') }
+            def message = (workflow.stdout + workflow.stderr).join('\n').readLines().find { line -> line.contains('Genome names cannot contain') }
             def rejected = [ 'a b', 'c(d', 'e)f', 'g[h', 'i]j', 'k:l', 'm;n', 'o,p', "q'r", 's"t', 'u&v', 'w|x', 'y$z', '-lead', 'a=b' ]
             assert rejected.every { name -> message.contains(name) }
             assert !message.contains('good_name')
@@ -474,7 +474,7 @@ nextflow_workflow {
 
         then {
             assert workflow.failed
-            assert workflow.stdout.join('\n').contains('Genome names cannot contain')
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('Genome names cannot contain')
         }
     }
 }

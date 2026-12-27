@@ -85,7 +85,7 @@ nextflow_workflow {
 
         then {
             assert workflow.failed
-            assert workflow.stdout.join('\n').contains('No marker has sequences from 4 or more genomes')
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('No marker has sequences from 4 or more genomes')
         }
     }
 

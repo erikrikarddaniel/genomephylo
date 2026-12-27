@@ -490,7 +490,7 @@ nextflow_pipeline {
 
         then {
             assert workflow.failed
-            assert workflow.stdout.join('\n').contains('--busco_lineage insecta_odb12 does not match')
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('--busco_lineage insecta_odb12 does not match')
         }
     }
 }
