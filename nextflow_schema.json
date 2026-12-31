@@ -118,6 +118,13 @@
                 "unpartitioned": {
                     "type": "boolean",
                     "description": "Estimate the tree with one model for the whole supermatrix instead of one per marker."
+                },
+                "branch_support": {
+                    "type": "string",
+                    "default": "sh",
+                    "enum": ["sh", "ebg", "fbp"],
+                    "description": "Support value of each branch: SH-aLRT, Educated Bootstrap Guesser or Felsenstein bootstrap.",
+                    "help_text": "`sh` is an approximate likelihood ratio test and `ebg` predicts bootstrap values, both without bootstrap replicates. `fbp` runs a tree search per replicate, which takes much longer."
                 }
             }
         },

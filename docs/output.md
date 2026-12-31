@@ -103,6 +103,11 @@ A selected marker with 0 columns in the report had fewer than 4 sequences, or no
 
 - `tree/`
   - `genomephylo.raxml.bestTree`: the maximum likelihood tree in Newick format, unrooted and without branch support values.
+  - `genomephylo.raxml.support*`: the same tree with a support value on each inner branch. The suffix names the method of `--branch_support`: `supportSH`, `supportEBG`, or `support` for `fbp`.
+  - `genomephylo.raxml.bootstraps`: the bootstrap trees, only with `--branch_support fbp`.
+  - `genomephylo.raxml.bestTreeCollapsed`: the tree with branches of near zero length collapsed, only if there are any.
+  - `genomephylo.raxml.rba`: binary copy of the alignment and model, for reuse by RAxML-NG.
+  - `genomephylo.raxml.reduced.phy` and `.reduced.partition`: the alignment and partitions without duplicate sequences or empty columns, only if there are any.
   - `genomephylo.raxml.bestModel`: the estimated model parameters of each partition.
   - `genomephylo.raxml.mlTrees`: the tree of each search, from different starting trees.
   - `genomephylo.raxml.startTree`: the starting trees.

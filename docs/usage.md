@@ -129,13 +129,16 @@ The pipeline stops if fewer than 4 genomes are left.
 RAxML-NG searches for the maximum likelihood tree of the supermatrix.
 Each marker is a partition with its own estimate of the model parameters.
 
-| Parameter         | Default | Description                                                |
-| ----------------- | ------- | ---------------------------------------------------------- |
-| `--unpartitioned` | `false` | One model for the whole supermatrix, instead of per marker |
+| Parameter          | Default | Description                                                |
+| ------------------ | ------- | ---------------------------------------------------------- |
+| `--unpartitioned`  | `false` | One model for the whole supermatrix, instead of per marker |
+| `--branch_support` | `sh`    | Support value of each branch: `sh`, `ebg` or `fbp`         |
 
 RAxML-NG checks `--substitution_model` when the run starts, so a model it rejects for proteins stops the run before BUSCO.
-The tree has no branch support values.
-Large datasets can need more memory or time than the defaults of `RAXMLNG_SEARCH`, which can be raised in a config file.
+`sh` is the SH-like approximate likelihood ratio test (SH-aLRT) and `ebg` is the Educated Bootstrap Guesser, which predicts bootstrap values.
+Both are much faster than `fbp`, the Felsenstein bootstrap, which runs a tree search per replicate.
+The values of different methods have different scales and are not interchangeable.
+Large datasets can need more memory or time than the defaults of `RAXMLNG_ALL`, which can be raised in a config file.
 
 ## Running the pipeline
 

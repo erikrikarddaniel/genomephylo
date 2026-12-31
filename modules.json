@@ -31,11 +31,10 @@
                         "git_sha": "98403d15b0e50edae1f3fec5eae5e24982f1fade",
                         "installed_by": ["modules"]
                     },
-                    "raxmlng/search": {
+                    "raxmlng/all": {
                         "branch": "master",
-                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
-                        "installed_by": ["modules"],
-                        "patch": "modules/nf-core/raxmlng/search/raxmlng-search.diff"
+                        "git_sha": "cfd1873a31559ab26e48909857855795968048c7",
+                        "installed_by": ["modules"]
                     },
                     "untar": {
                         "branch": "master",

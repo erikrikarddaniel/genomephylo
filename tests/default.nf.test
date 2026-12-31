@@ -109,6 +109,15 @@ nextflow_pipeline {
             assert models.every { line -> line.startsWith('LG+G4') }
             // With a fixed number of threads, RAxML-NG aborts at times on a busy or hyperthreaded machine
             assert new File("$outputDir/tree/genomephylo.raxml.log").text.contains('--threads auto{')
+            // With more than one worker, RAxML-NG crashes at random
+            assert new File("$outputDir/tree/genomephylo.raxml.log").text.contains('--workers 1')
+            assert new File("$outputDir/tree/genomephylo.raxml.log").text.contains('--seed 42')
+            // SH-aLRT support of the 4 inner branches, on the tree that the search found
+            assert new File("$outputDir/tree/genomephylo.raxml.log").text.contains('--bs-metric sh')
+            def support = new File("$outputDir/tree/genomephylo.raxml.supportSH").text
+            assert support.findAll(/\)[0-9.]+:/).size() == 4
+            assert support.replaceAll(/\)[0-9.]+:/, '):') == new File("$outputDir/tree/genomephylo.raxml.bestTree").text
+            assert !new File("$outputDir/tree/genomephylo.raxml.bootstraps").exists()
             assert models.collect { line -> line.split(', ')[1] } == partitions.collect { marker, first, last -> "$marker = $first-$last".toString() }
             // The clades of the tree rooted on D. virilis, as published for these species
             def open = [ [] as Set ]
@@ -199,6 +208,7 @@ nextflow_pipeline {
                 busco_predictor = 'miniprot'
                 aligner         = 'clustalo'
                 unpartitioned   = true
+                branch_support  = 'fbp'
                 outdir          = "$outputDir"
             }
         }
@@ -255,6 +265,8 @@ nextflow_pipeline {
             assert models[0].startsWith('LG+G4') && models[0].contains(', noname = 1-')
             def tree = new File("$outputDir/tree/genomephylo.raxml.bestTree").text
             assert [ 'Dana', 'Dgre_poor', 'Dmel', 'Dpse', 'Dsim_poor', 'Dvir', 'Dyak' ].every { genome -> tree.contains("$genome:") }
+            assert new File("$outputDir/tree/genomephylo.raxml.support").text.findAll(/\)[0-9.]+:/).size() == 4
+            assert new File("$outputDir/tree/genomephylo.raxml.bootstraps").readLines().size() > 1
         }
     }
 
@@ -267,6 +279,7 @@ nextflow_pipeline {
                 busco_lineage_path = null
                 // As from the command line with Nextflow 26.04 and later
                 unpartitioned      = 'false'
+                branch_support     = 'ebg'
                 outdir             = "$outputDir"
             }
         }
@@ -276,6 +289,7 @@ nextflow_pipeline {
             assert workflow.trace.succeeded().count { task -> task.name.contains('BUSCO_DOWNLOAD') } == 1
             assert !file("$outputDir/busco/busco_downloads").exists()
             assert new File("$outputDir/tree/genomephylo.raxml.bestModel").readLines().size() == 16
+            assert new File("$outputDir/tree/genomephylo.raxml.supportEBG").text.findAll(/\)[0-9.]+:/).size() == 4
             def found = new File("$outputDir/busco").listFiles()
                 .findAll { f -> f.name.startsWith('short_summary') && f.name.endsWith('.json') }
                 .collectEntries { f ->
@@ -435,6 +449,23 @@ nextflow_pipeline {
         then {
             assert workflow.failed
             assert (workflow.stdout + workflow.stderr).join('\n').contains('busco_predictor')
+        }
+    }
+
+    test("-profile test with an unknown branch support") {
+
+        options "-stub"
+
+        when {
+            params {
+                branch_support = 'tbe'
+                outdir         = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('branch_support')
         }
     }
 

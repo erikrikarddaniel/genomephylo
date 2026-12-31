@@ -10,7 +10,7 @@ include { SELECT_MARKERS         } from '../modules/local/select_markers/main'
 include { MARKER_PROTEINS        } from '../modules/local/marker_proteins/main'
 include { CONCATENATE_MARKERS    } from '../modules/local/concatenate_markers/main'
 include { RAXMLNG_CHECKMODEL     } from '../modules/local/raxmlng_checkmodel/main'
-include { RAXMLNG_SEARCH         } from '../modules/nf-core/raxmlng/search/main'
+include { RAXMLNG_ALL            } from '../modules/nf-core/raxmlng/all/main'
 include { UNTAR as UNTAR_LINEAGE } from '../modules/nf-core/untar/main'
 include { ALIGN_MARKERS          } from '../subworkflows/local/align_markers/main'
 include { MASK_MARKERS           } from '../subworkflows/local/mask_markers/main'
@@ -144,15 +144,14 @@ workflow GENOMEPHYLO {
         .subscribe { genome -> log.warn("Genome left out of the supermatrix, without any residue: ${genome.trim()}") }
 
     //
-    // MODULE: Maximum likelihood tree of the supermatrix
+    // MODULE: Maximum likelihood tree of the supermatrix, with branch support
     //
-    RAXMLNG_SEARCH(
-        CONCATENATE_MARKERS.out.supermatrix.map { fasta -> [ [ id: 'genomephylo' ], fasta, substitution_model ] },
-        [],
-        [],
-        // The command line gives the string 'false', which is true
-        unpartitioned.toString().toBoolean() ? [] : CONCATENATE_MARKERS.out.partitions,
-        []
+    // The command line gives the string 'false', which is true
+    def one_model = unpartitioned.toString().toBoolean()
+    RAXMLNG_ALL(
+        CONCATENATE_MARKERS.out.supermatrix
+            .combine(CONCATENATE_MARKERS.out.partitions)
+            .map { fasta, partitions -> [ [ id: 'genomephylo' ], fasta, [], substitution_model, [], one_model ? [] : partitions, [], 42 ] }
     )
 
     //

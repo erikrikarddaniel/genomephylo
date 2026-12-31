@@ -52,7 +52,7 @@ Insects and plants are separate runs.
 | 3   | Alignment, per marker         | MAFFT, Clustal Omega                    | nf-core `mafft/align`, `clustalo/align` |
 | 4   | Masking, per marker           | BMGE                                    | local, no nf-core module yet            |
 | 5   | Concatenation                 | Python                                  | local                                   |
-| 6   | Tree                          | RAxML-NG                                | nf-core `raxmlng/search`                |
+| 6   | Tree                          | RAxML-NG                                | nf-core `raxmlng/all`                   |
 | 7   | Report                        | MultiQC                                 | in the template                         |
 
 ### Gene models
