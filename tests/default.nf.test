@@ -272,11 +272,11 @@ nextflow_pipeline {
 
     test("-profile test downloading the lineage once") {
 
-        config "./busco_mirror.config"
-
         when {
             params {
                 busco_lineage_path = null
+                // A download server holding only the 20-marker lineage of the test data
+                busco_download_url = 'https://raw.githubusercontent.com/erikrikarddaniel/test-datasets/genomephylo/testdata/busco_mirror/'
                 // As from the command line with Nextflow 26.04 and later
                 unpartitioned      = 'false'
                 branch_support     = 'ebg'
@@ -466,6 +466,23 @@ nextflow_pipeline {
         then {
             assert workflow.failed
             assert (workflow.stdout + workflow.stderr).join('\n').contains('branch_support')
+        }
+    }
+
+    test("-profile test with a download URL without a trailing slash") {
+
+        options "-stub"
+
+        when {
+            params {
+                busco_download_url = 'https://example.org/busco'
+                outdir             = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('must be an http(s) URL ending in /')
         }
     }
 

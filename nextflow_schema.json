@@ -58,6 +58,13 @@
                     "exists": true,
                     "description": "Local copy of the lineage: its directory or a tarball of it. Downloaded once per run if not given."
                 },
+                "busco_download_url": {
+                    "type": "string",
+                    "pattern": "^https?://\\S+/$",
+                    "errorMessage": "must be an http(s) URL ending in /",
+                    "description": "Server that the lineage is downloaded from, instead of the BUSCO download server.",
+                    "help_text": "BUSCO's storage on AWS Open Data is at `https://busco-data.s3.amazonaws.com/`. Not used with `--busco_lineage_path`."
+                },
                 "busco_predictor": {
                     "type": "string",
                     "default": "metaeuk",

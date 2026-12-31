@@ -62,17 +62,14 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 | `--busco_lineage`      | Required. Lineage used for all genomes, for example `insecta_odb12` or `embryophyta_odb12`.                                                   |
 | `--busco_predictor`    | Gene predictor, `metaeuk` (default) or `miniprot`.                                                                                            |
 | `--busco_lineage_path` | Local copy of the lineage: its directory, named as `--busco_lineage`, or a tarball of it. Without it, the lineage is downloaded once per run. |
+| `--busco_download_url` | Server to download the lineage from, ending in `/`, instead of the BUSCO download server.                                                     |
 
 For runs without internet access, give a local copy.
 
-If the BUSCO download server cannot be reached, BUSCO's storage can be used instead, with a config file passed with `-c`:
+If the BUSCO download server cannot be reached, BUSCO's [storage on AWS Open Data](https://github.com/awslabs/open-data-registry/blob/main/datasets/busco-data.yaml) can be used instead:
 
-```groovy
-process {
-    withName: 'BUSCO_DOWNLOAD' {
-        ext.args = '--opt-out-run-stats --download_base_url https://busco-data.s3.amazonaws.com/'
-    }
-}
+```bash
+--busco_download_url https://busco-data.s3.amazonaws.com/
 ```
 
 The pipeline stops if BUSCO fails on any genome, so that no genome is silently left out of the results.
