@@ -42,8 +42,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 <summary>Output files</summary>
 
 - `marker_selection/`
-  - `genomes.tsv`: number and fraction of the selected markers per genome, and whether the genome is kept.
-  - `markers.tsv`: number and fraction of the genomes that have each marker, and whether the marker is selected.
+  - `genomes.tsv`: number and fraction of the lineage markers that are complete and single-copy per genome, and whether the genome is kept.
+  - `markers.tsv`: number and fraction of the kept genomes that have each marker, and whether the marker is selected.
   - `genome_by_marker.tsv`: BUSCO status of every marker in every genome.
   - `marker_selection_mqc.tsv`: the table shown in the MultiQC report.
   - `proteins/<marker>.faa`: proteins of a selected marker from the kept genomes that have it, named by genome.
@@ -53,7 +53,6 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 Only complete, single-copy BUSCOs are counted, see [marker selection](usage.md#marker-selection).
 The proteins are unaligned, in upper case, and without the final stop.
 A stop within a protein is written as `X`.
-A selected marker has no file if all genomes that have it are dropped, which cannot happen with the default thresholds.
 
 ### Alignment
 

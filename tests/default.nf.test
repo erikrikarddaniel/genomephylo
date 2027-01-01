@@ -43,14 +43,15 @@ nextflow_pipeline {
             ]
             def selection = new File("$outputDir/marker_selection/genomes.tsv").readLines().drop(1)*.split('\t')
             assert selection.collectEntries { row -> [ row[0], [ row[1] as int, row[3] ] ] } == [
-                Dana: [ 16, 'yes' ], Dgre_poor: [ 12, 'yes' ], Dmel: [ 16, 'yes' ], Dpse: [ 16, 'yes' ],
-                Dsim_poor: [ 9, 'yes' ], Dvir: [ 16, 'yes' ], Dyak: [ 16, 'yes' ]
+                Dana: [ 20, 'yes' ], Dgre_poor: [ 13, 'yes' ], Dmel: [ 20, 'yes' ], Dpse: [ 20, 'yes' ],
+                // 0.45 of the markers, kept by the default --min_genome_occupancy
+                Dsim_poor: [ 9, 'yes' ], Dvir: [ 19, 'yes' ], Dyak: [ 20, 'yes' ]
             ]
             def markers = new File("$outputDir/marker_selection/markers.tsv").readLines().drop(1)*.split('\t')
             assert markers.countBy { row -> row[3] } == [ yes: 16, no: 4 ]
             def report = new File("$outputDir/multiqc/multiqc_report.html").text
             assert report.contains('16 of 20 markers selected')
-            assert report.contains('<span class="val">0.562</span>')
+            assert report.contains('<span class="val">0.450</span>')
             def records = [:].withDefault { 0 }
             def proteins = new File("$outputDir/marker_selection/proteins").listFiles()
             proteins.each { f ->
@@ -347,8 +348,8 @@ nextflow_pipeline {
                 new File("$outputDir/genomes/samplesheet.csv").text = sheet
                 input  = "$outputDir/genomes/samplesheet.csv"
                 outdir = "$outputDir/results"
-                // Keeps the markers that only the 3 good genomes have, so that sim falls short
-                min_marker_occupancy = 0.5
+                // sim has 9 of the 20 markers single-copy and falls short
+                min_genome_occupancy = 0.5
             }
         }
 

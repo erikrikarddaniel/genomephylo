@@ -66,8 +66,8 @@ Only complete, single-copy BUSCOs are used.
 A duplicated or fragmented BUSCO counts as missing in that genome.
 Two thresholds then filter the data:
 
-- the minimum fraction of genomes a marker must be found in;
-- the minimum fraction of the selected markers a genome must have.
+- first, the minimum fraction of the lineage markers a genome must have;
+- then, the minimum fraction of the kept genomes a marker must be found in.
 
 The step writes a genome by marker table, so that a dropped genome or marker is visible in the report.
 

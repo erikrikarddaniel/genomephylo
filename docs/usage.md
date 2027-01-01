@@ -80,12 +80,13 @@ A BUSCO run that is killed, for instance by running out of memory, is first retr
 Only BUSCOs that are complete and single-copy in a genome count.
 A duplicated or fragmented BUSCO counts as missing in that genome.
 
-| Parameter                | Default | Description                                                                                  |
-| ------------------------ | ------- | -------------------------------------------------------------------------------------------- |
-| `--min_marker_occupancy` | 0.75    | A marker is selected if at least this fraction of all genomes have it.                       |
-| `--min_genome_occupancy` | 0.5     | A genome is kept if it has at least this fraction of the selected markers, and at least one. |
+| Parameter                | Default | Description                                                                                                            |
+| ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--min_genome_occupancy` | 0.25    | A genome is kept if at least this fraction of the lineage markers is complete and single-copy in it, and at least one. |
+| `--min_marker_occupancy` | 0.75    | A marker is selected if at least this fraction of the kept genomes have it.                                            |
 
-Markers are selected first, over all genomes, including those dropped afterwards.
+Genomes are filtered first, so that a dropped genome does not count against any marker.
+Polyploid genomes often have most markers duplicated and are dropped.
 A dropped genome is listed in a warning and in the report.
 The pipeline stops if no marker or no genome passes.
 

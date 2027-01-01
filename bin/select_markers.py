@@ -22,7 +22,8 @@ def write_tsv(path, rows, comments=()):
 
 def fraction(count, total):
     # Rounded down, so that a value below a threshold is never shown as equal to it
-    return f"{count * 1000 // total / 1000:.3f}"
+    # total is 0 if BUSCO wrote no table at all
+    return f"{count * 1000 // max(total, 1) / 1000:.3f}"
 
 
 def fail(status, complete, message):
@@ -48,34 +49,37 @@ def main():
     markers = sorted(set().union(*status.values()))
     complete = {genome: {m for m, s in table.items() if s == "Complete"} for genome, table in status.items()}
 
-    marker_rows, selected = [], set()
-    for marker in markers:
-        count = sum(marker in found for found in complete.values())
-        kept = count > 0 and count / len(complete) >= args.min_marker_occupancy
-        if kept:
-            selected.add(marker)
-        marker_rows.append([marker, count, fraction(count, len(complete)), "yes" if kept else "no"])
-    if not selected:
-        best = max((row[1] for row in marker_rows), default=0)
-        fail(
-            status,
-            complete,
-            "No marker is complete and single-copy in enough genomes: "
-            f"the best one is in {best} of {len(complete)} genomes. See --min_marker_occupancy.",
-        )
-
-    genome_rows = []
+    # Genomes first: a dropped genome must not count against the markers
+    genome_rows, kept_genomes = [], []
     for genome, found in complete.items():
-        count = len(found & selected)
-        kept = count > 0 and count / len(selected) >= args.min_genome_occupancy
-        genome_rows.append([genome, count, fraction(count, len(selected)), "yes" if kept else "no"])
-    if not any(row[3] == "yes" for row in genome_rows):
+        count = len(found)
+        kept = count > 0 and count / len(markers) >= args.min_genome_occupancy
+        if kept:
+            kept_genomes.append(genome)
+        genome_rows.append([genome, count, fraction(count, len(markers)), "yes" if kept else "no"])
+    if not kept_genomes:
         best = max(row[1] for row in genome_rows)
         fail(
             status,
             complete,
-            "No genome has enough of the selected markers: "
-            f"the best one has {best} of {len(selected)}. See --min_genome_occupancy.",
+            "No genome has enough complete single-copy markers: "
+            f"the best one has {best} of {len(markers)}. See --min_genome_occupancy.",
+        )
+
+    marker_rows, selected = [], set()
+    for marker in markers:
+        count = sum(marker in complete[genome] for genome in kept_genomes)
+        kept = count > 0 and count / len(kept_genomes) >= args.min_marker_occupancy
+        if kept:
+            selected.add(marker)
+        marker_rows.append([marker, count, fraction(count, len(kept_genomes)), "yes" if kept else "no"])
+    if not selected:
+        best = max(row[1] for row in marker_rows)
+        fail(
+            status,
+            complete,
+            "No marker is complete and single-copy in enough genomes: "
+            f"the best one is in {best} of {len(kept_genomes)} kept genomes. See --min_marker_occupancy.",
         )
 
     header = ["genome", "markers", "occupancy", "kept"]
@@ -92,7 +96,7 @@ def main():
             "id: 'marker_selection'",
             "section_name: 'Marker selection'",
             f"description: '{len(selected)} of {len(markers)} markers selected. "
-            "Complete single-copy BUSCOs among them, per genome.'",
+            "Per genome: complete single-copy BUSCOs among all markers, which decides whether it is kept.'",
             "plot_type: 'table'",
             "headers:",
             "    markers:",
