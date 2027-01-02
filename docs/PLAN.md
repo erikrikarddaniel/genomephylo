@@ -97,6 +97,10 @@ Individual genes can have histories that differ from that of the species (incomp
 
 The report should show where the two species trees disagree.
 
+Concordance factors show how much of the data supports each branch, which branch support does not.
+IQ-TREE computes them on a given tree: the gene concordance factor from the gene trees, and the site concordance factor from the alignment.
+They should be computed for both species trees and shown in the report.
+
 ### Nucleotide alignments
 
 Postponed: protein alignments avoid extracting coding sequences, back-translation and codon-aware masking.
@@ -123,7 +127,7 @@ nf-core/phyloplace and the `fasta_newick_epang_gappa` subworkflow already cover 
 
 1. Genome input (samplesheet, directory or tarball), BUSCO genome mode, marker selection and its table.
 2. MAFFT and Clustal Omega, BMGE, concatenation, RAxML-NG. First release.
-3. Gene trees and ASTRAL.
+3. Gene trees, ASTRAL and concordance factors.
 4. IQ-TREE.
 5. Reference packages and EPA-NG placement.
 6. MrBayes.
