@@ -291,3 +291,12 @@ def methodsDescriptionText(mqc_methods_yaml) {
 
     return description_html.toString()
 }
+
+//
+// Model trained on the organisms of a BUSCO lineage, LG+G4 where there is none
+//
+def lineageModel(lineage, table) {
+    def taxon = lineage.replaceFirst(/_odb.*$/, '')
+    def row = table.readLines().collect { line -> line.split('\t') }.find { fields -> fields[0] == taxon }
+    return row ? row[1] : 'LG+G4'
+}

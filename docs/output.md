@@ -89,7 +89,7 @@ The file of a marker with no column left is empty.
   - `supermatrix.fas`: one sequence per genome, the masked alignments of all markers after each other.
   - `partitions.txt`: the model and columns of each marker, in [RAxML-NG partition format](https://github.com/amkozlov/raxml-ng/wiki/Input-data#multiple-models).
   - `empty_genomes.txt`: genomes left out for lack of residues, usually none.
-  - `supermatrix_mqc.tsv`: genomes and columns of each selected marker, also shown in the report.
+  - `supermatrix_mqc.tsv`: genomes and columns of each selected marker, also shown in the report with the substitution model.
 
 </details>
 

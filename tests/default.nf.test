@@ -90,7 +90,7 @@ nextflow_pipeline {
             def supermatrix = fasta(new File("$outputDir/supermatrix/supermatrix.fas"))
             assert supermatrix*.getAt(0) == [ 'Dana', 'Dgre_poor', 'Dmel', 'Dpse', 'Dsim_poor', 'Dvir', 'Dyak' ]
             def partitions = new File("$outputDir/supermatrix/partitions.txt").readLines().collect { line ->
-                def part = line =~ /^LG\+G4, (\S+) = (\d+)-(\d+)$/
+                def part = line =~ /^Q\.INSECT\+G4, (\S+) = (\d+)-(\d+)$/
                 assert part.matches()
                 [ part.group(1), part.group(2) as int, part.group(3) as int ]
             }
@@ -106,8 +106,10 @@ nextflow_pipeline {
             }
             assert supermatrix.every { record -> record[1].length() == end }
             assert report.contains("16 of 16 selected markers, 7 genomes, $end columns")
+            assert report.contains('Substitution model: Q.INSECT+G4.')
             def models = new File("$outputDir/tree/genomephylo.raxml.bestModel").readLines()
-            assert models.every { line -> line.startsWith('LG+G4') }
+            assert models.every { line -> line.startsWith('Q.INSECT+G4') }
+            assert new File("$outputDir/../meta/nextflow.log").text.contains('Substitution model: Q.INSECT+G4, the default for --busco_lineage insecta_odb12')
             // With a fixed number of threads, RAxML-NG aborts at times on a busy or hyperthreaded machine
             assert new File("$outputDir/tree/genomephylo.raxml.log").text.contains('--threads auto{')
             // With more than one worker, RAxML-NG crashes at random
@@ -263,7 +265,7 @@ nextflow_pipeline {
             assert new File("$outputDir/masking").listFiles().size() == alignments.size()
             def models = new File("$outputDir/tree/genomephylo.raxml.bestModel").readLines()
             assert models.size() == 1
-            assert models[0].startsWith('LG+G4') && models[0].contains(', noname = 1-')
+            assert models[0].startsWith('Q.INSECT+G4') && models[0].contains(', noname = 1-')
             def tree = new File("$outputDir/tree/genomephylo.raxml.bestTree").text
             assert [ 'Dana', 'Dgre_poor', 'Dmel', 'Dpse', 'Dsim_poor', 'Dvir', 'Dyak' ].every { genome -> tree.contains("$genome:") }
             assert new File("$outputDir/tree/genomephylo.raxml.support").text.findAll(/\)[0-9.]+:/).size() == 4
@@ -281,6 +283,8 @@ nextflow_pipeline {
                 // As from the command line with Nextflow 26.04 and later
                 unpartitioned      = 'false'
                 branch_support     = 'ebg'
+                // Wins over the model of the lineage
+                substitution_model = 'LG+G4'
                 outdir             = "$outputDir"
             }
         }
@@ -289,7 +293,10 @@ nextflow_pipeline {
             assert workflow.success
             assert workflow.trace.succeeded().count { task -> task.name.contains('BUSCO_DOWNLOAD') } == 1
             assert !file("$outputDir/busco/busco_downloads").exists()
-            assert new File("$outputDir/tree/genomephylo.raxml.bestModel").readLines().size() == 16
+            def models = new File("$outputDir/tree/genomephylo.raxml.bestModel").readLines()
+            assert models.size() == 16
+            assert models.every { line -> line.startsWith('LG+G4') }
+            assert !new File("$outputDir/../meta/nextflow.log").text.contains('the default for --busco_lineage')
             assert new File("$outputDir/tree/genomephylo.raxml.supportEBG").text.findAll(/\)[0-9.]+:/).size() == 4
             def found = new File("$outputDir/busco").listFiles()
                 .findAll { f -> f.name.startsWith('short_summary') && f.name.endsWith('.json') }

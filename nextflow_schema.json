@@ -117,9 +117,9 @@
             "properties": {
                 "substitution_model": {
                     "type": "string",
-                    "default": "LG+G4",
                     "pattern": "^[^,\\s]+$",
                     "description": "Substitution model of every partition, in RAxML-NG notation.",
+                    "help_text": "Without it, the model follows `--busco_lineage`: `Q.PLANT+G4` for land plants, `Q.INSECT+G4` for insects, `Q.BIRD+G4` for birds, `Q.MAMMAL+G4` for mammals, `Q.YEAST+G4` for budding yeasts and `LG+G4` for all other lineages.",
                     "errorMessage": "A substitution model cannot contain spaces or commas."
                 },
                 "unpartitioned": {

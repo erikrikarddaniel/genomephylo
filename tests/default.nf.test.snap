@@ -234,9 +234,9 @@
                 "multiqc_marker_selection.txt:md5,06e0282e6d64157c34bf1d5bfa3b2f11",
                 "multiqc_supermatrix.txt:md5,afc1319ba0eb0200f6e515089403f412",
                 "empty_genomes.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "partitions.txt:md5,9741cac42904f78171fc038223805ce3",
+                "partitions.txt:md5,0319818b35a4fc62d9d8d09114a09ec7",
                 "supermatrix.fas:md5,bf9befe0ddeeb852f3de26d030c8466d",
-                "supermatrix_mqc.tsv:md5,465b37ae569313c3f167e92cb4e52177"
+                "supermatrix_mqc.tsv:md5,332fac8f57aa18132c09887313bb9b54"
             ],
             [
                 "full_table.tsv:md5,ebab98f3fad0ba25d50dae1491c2de9d",
@@ -248,10 +248,10 @@
                 "full_table.tsv:md5,526a38fe7b825a67e22aa21f1f387e61"
             ]
         ],
-        "timestamp": "2027-01-01T20:06:19.54297458",
+        "timestamp": "2027-01-02T20:49:51.662780792",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "26.10.0"
         }
     }
 }

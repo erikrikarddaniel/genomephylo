@@ -83,7 +83,8 @@ The insect and plant lineages have more than a thousand markers (1,367 in `insec
 
 Masked marker alignments are joined into one supermatrix, with gaps where a genome lacks a marker.
 A partition file records the range of each marker.
-The substitution model is a parameter, by default LG+G4 for proteins and GTR+G4 for nucleotides.
+The substitution model is a parameter.
+For proteins it defaults to the `Q` model of the organisms of the BUSCO lineage, or LG+G4 where there is none, and for nucleotides to GTR+G4.
 Model selection (`raxmlng/moose`) can be added later.
 
 ### Gene trees and species tree

@@ -74,6 +74,7 @@ def main():
     )
     if empty:
         description += f" Left out, without any residue: {', '.join(empty)}."
+    description += f" Substitution model: {args.model}."
     comments = [
         "id: 'supermatrix'",
         "section_name: 'Supermatrix'",

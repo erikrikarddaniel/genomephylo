@@ -18,6 +18,7 @@ include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_genomephylo_pipeline'
+include { lineageModel           } from '../subworkflows/local/utils_nfcore_genomephylo_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -78,7 +79,12 @@ workflow GENOMEPHYLO {
             }
             genomes
         }
-    RAXMLNG_CHECKMODEL(substitution_model)
+    def model = substitution_model
+    if (!model) {
+        model = lineageModel(busco_lineage, file("${projectDir}/assets/lineage_models.tsv", checkIfExists: true))
+        log.info("Substitution model: ${model}, the default for --busco_lineage ${busco_lineage}")
+    }
+    RAXMLNG_CHECKMODEL(model)
     def ch_busco_genomes = ch_enough_genomes
         .combine(RAXMLNG_CHECKMODEL.out.model)
         .map { meta, fasta, _model -> [ meta, fasta ] }
@@ -136,7 +142,7 @@ workflow GENOMEPHYLO {
         MASK_MARKERS.out.alignments
             .map { _meta, fasta -> fasta }
             .toSortedList { a, b -> a.name <=> b.name },
-        substitution_model
+        model
     )
     ch_multiqc_files = ch_multiqc_files.mix(CONCATENATE_MARKERS.out.multiqc)
     CONCATENATE_MARKERS.out.empty_genomes
@@ -151,7 +157,7 @@ workflow GENOMEPHYLO {
     RAXMLNG_ALL(
         CONCATENATE_MARKERS.out.supermatrix
             .combine(CONCATENATE_MARKERS.out.partitions)
-            .map { fasta, partitions -> [ [ id: 'genomephylo' ], fasta, [], substitution_model, [], one_model ? [] : partitions, [], 42 ] }
+            .map { fasta, partitions -> [ [ id: 'genomephylo' ], fasta, [], model, [], one_model ? [] : partitions, [], 42 ] }
     )
 
     //

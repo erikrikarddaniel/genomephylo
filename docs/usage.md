@@ -115,9 +115,26 @@ A marker with no column left is named in a warning, and the pipeline stops if no
 
 The masked alignments are joined in the order of the marker names, with gaps where a genome lacks a marker.
 
-| Parameter              | Default | Description                                               |
-| ---------------------- | ------- | --------------------------------------------------------- |
-| `--substitution_model` | `LG+G4` | Model of every partition, in RAxML-NG notation, for trees |
+| Parameter              | Default          | Description                                               |
+| ---------------------- | ---------------- | --------------------------------------------------------- |
+| `--substitution_model` | From the lineage | Model of every partition, in RAxML-NG notation, for trees |
+
+Without `--substitution_model`, the model follows `--busco_lineage`, and the run prints which one it took.
+
+| Lineages         | Model         |
+| ---------------- | ------------- |
+| Land plants      | `Q.PLANT+G4`  |
+| Insects          | `Q.INSECT+G4` |
+| Birds            | `Q.BIRD+G4`   |
+| Mammals          | `Q.MAMMAL+G4` |
+| Budding yeasts   | `Q.YEAST+G4`  |
+| All other groups | `LG+G4`       |
+
+The [`Q` models](https://doi.org/10.1093/sysbio/syab010) were each estimated from proteins of one group of organisms.
+The lineages of each group are listed in [`assets/lineage_models.tsv`](../assets/lineage_models.tsv).
+`Q.INSECT+G4` is also used for `hexapoda`, which holds some animals that are not insects.
+`Q.PLANT+G4` was estimated from seed plants, and is used for all of `embryophyta`.
+Green algae, and `viridiplantae`, which holds them, get `LG+G4`.
 
 A genome without any residue in the supermatrix is left out with a warning, since tree programs cannot use it.
 The pipeline stops if fewer than 4 genomes are left.

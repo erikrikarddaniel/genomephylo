@@ -1,0 +1,71 @@
+nextflow_function {
+
+    name "Test lineageModel"
+    script "../main.nf"
+    function "lineageModel"
+    tag "subworkflows"
+    tag "subworkflows/local"
+
+    test("a lineage in the table gets its model") {
+
+        when {
+            function {
+                """
+                input[0] = 'hemiptera_odb10'
+                input[1] = file("\${projectDir}/assets/lineage_models.tsv", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert function.success
+            assert function.result == 'Q.INSECT+G4'
+        }
+    }
+
+    test("a lineage name without an OrthoDB version is looked up the same") {
+
+        when {
+            function {
+                """
+                input[0] = 'saccharomycetaceae'
+                input[1] = file("\${projectDir}/assets/lineage_models.tsv", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert function.success
+            assert function.result == 'Q.YEAST+G4'
+        }
+    }
+
+    test("a lineage that is not in the table gets LG+G4") {
+
+        when {
+            function {
+                """
+                input[0] = 'acari_odb12.2'
+                input[1] = file("\${projectDir}/assets/lineage_models.tsv", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert function.success
+            assert function.result == 'LG+G4'
+            def table = new File("$projectDir/assets/lineage_models.tsv").readLines()*.split('\t')
+            assert table.every { row -> row.size() == 2 }
+            assert table*.getAt(0).unique(false).size() == table.size()
+            def names = table.groupBy { row -> row[1] }.collectEntries { model, rows -> [ model, rows*.getAt(0).sort().join(' ') ] }
+            // A lineage that holds more than the organisms a model was trained on is left out, as green algae are for Q.PLANT
+            assert names == [
+                'Q.PLANT+G4' : 'brassicales embryophyta eudicots eudicotyledons fabales lamiales liliopsida malpighiales poales rosaceae rosales solanales',
+                'Q.INSECT+G4': 'aculeata anopheles apoidea brachycera coleoptera culicidae diptera drosophila drosophilidae endopterygota formicidae hemiptera hexapoda hymenoptera insecta lepidoptera nematocera papilionoidea polyphaga',
+                'Q.BIRD+G4'  : 'aves galloanserae passeriformes',
+                'Q.MAMMAL+G4': 'artiodactyla carnivora cercopithecoidea cetacea cetartiodactyla euarchontoglires eutheria glires laurasiatheria mammalia primates rodentia',
+                'Q.YEAST+G4' : 'debaryomycetaceae pichiaceae saccharomycetaceae saccharomycetes'
+            ]
+        }
+    }
+}
